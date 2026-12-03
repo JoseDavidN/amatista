@@ -28,9 +28,11 @@ Rectangle {
     implicitWidth: extra.width + segCpu.implicitWidth + relleno * 2
     implicitHeight: Tema.altoPildora
     radius: Tema.radioPildora
-    color: hover.hovered || panel.abierto ? Tema.pildoraHover : Tema.pildora
+    color: hover.hovered || panel.abierto ? Tema.pildoraHover : Tema.pildoraBarra
 
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Tema.animHover } }
+    scale: toqueIzq.pressed || toqueDer.pressed ? 1 - 6 / Math.max(width, 40) : 1
+    Behavior on scale { NumberAnimation { duration: Tema.animClic; easing.type: Easing.OutBack; easing.overshoot: 3 } }
 
     // Bytes -> "123G" (en GiB, igual que df -h)
     function gb(bytes) {
@@ -115,11 +117,13 @@ Rectangle {
     }
 
     TapHandler {
+        id: toqueIzq
         acceptedButtons: Qt.LeftButton
         onTapped: panel.alternar()
     }
 
     TapHandler {
+        id: toqueDer
         acceptedButtons: Qt.RightButton
         onTapped: mod.abierto = !mod.abierto
     }
@@ -177,7 +181,7 @@ Rectangle {
             width: mod.abierto ? filaExtra.implicitWidth : 0
             clip: true
 
-            Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Tema.animCambio; easing.type: Easing.OutCubic } }
 
             Row {
                 id: filaExtra

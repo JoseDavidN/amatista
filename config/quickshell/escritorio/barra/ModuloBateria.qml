@@ -34,7 +34,7 @@ Pildora {
 
     visible: hay
     relleno: 14
-    colorFondo: Tema.fondoTarjeta
+    colorFondo: Tema.pildoraBarra
     conHover: false
 
     icono: llena ? "󰁹" : cargando ? "󰂄" : conectado ? "󰚥" : iconos[Math.min(10, Math.floor(nivel / 10))]

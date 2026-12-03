@@ -55,7 +55,10 @@ Item {
         }
     }
 
-    onActivoChanged: if (!activo) valores = []
+    onActivoChanged: {
+        if (activo) hayCava = true;   // al abrir se reintenta, por si se instaló
+        else valores = [];
+    }
 
     function valor(i) {
         if (valores.length === 0)

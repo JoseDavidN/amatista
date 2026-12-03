@@ -19,7 +19,10 @@ Rectangle {
     border.width: principal ? 0 : 1
     border.color: Tema.borde
 
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Tema.animHover } }
+
+    scale: zona.pressed ? 1 - 6 / Math.max(width, 40) : 1
+    Behavior on scale { NumberAnimation { duration: Tema.animClic; easing.type: Easing.OutBack; easing.overshoot: 3 } }
 
     Row {
         id: fila
@@ -50,6 +53,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        anchors.margins: pressed ? -6 : 0
         onClicked: boton.clic()
     }
 }

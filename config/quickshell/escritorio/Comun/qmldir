@@ -1,2 +1,3 @@
 module qs.Comun
 singleton Tema 1.0 Tema.qml
+Esquina 1.0 Esquina.qml

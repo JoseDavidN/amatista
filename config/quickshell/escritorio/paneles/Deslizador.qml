@@ -42,7 +42,7 @@ Item {
         color: Tema.texto
         opacity: zona.containsMouse || zona.pressed ? 1 : 0
 
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on opacity { NumberAnimation { duration: Tema.animHover } }
     }
 
     MouseArea {

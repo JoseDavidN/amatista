@@ -2,7 +2,7 @@
 // Panel desplegable bajo una pildora de la barra (base de todos los paneles)
 //
 // Es una capa transparente de pantalla completa (igual que el lanzador):
-// la tarjeta se dibuja debajo de la pildora y un clic en cualquier otro
+// la tarjeta sale de la cápsula de su pildora y un clic en cualquier otro
 // lugar la cierra. Escape tambien la cierra.
 // ==========================================================
 import QtQuick
@@ -24,6 +24,8 @@ PanelWindow {
     default property alias contenido: cuerpo.data
     // Elemento opcional a la derecha del titulo (por ejemplo, un interruptor)
     property alias accesorio: zonaAccesorio.data
+    // Fondo opcional de la tarjeta, detrás del contenido
+    property alias fondo: zonaFondo.data
 
     signal abrio()
     signal cerro()
@@ -32,6 +34,24 @@ PanelWindow {
 
     property real posX: 0
     property real posY: 0
+    // La píldora en la pantalla: de ahí sale la tarjeta y ahí vuelve
+    property rect origen: Qt.rect(0, 0, 40, 40)
+
+    // Cápsula de la barra a la que se une
+    readonly property Item capsula: {
+        let i = objetivo;
+        while (i && i.esCapsula !== true) i = i.parent;
+        return i;
+    }
+    readonly property real capIzq: capsula ? capsula.x : origen.x
+    readonly property real capDer: capsula ? capsula.x + capsula.width : origen.x + origen.width
+
+    function medirPildora() {
+        const v = ventanaBarra;
+        if (!v || !objetivo.visible) return;
+        const p = objetivo.mapToItem(v.contentItem, 0, 0);
+        origen = Qt.rect(Tema.barraMargenLados + p.x, Tema.barraMargenArriba + p.y, objetivo.width, objetivo.height);
+    }
 
     // Ubica la tarjeta centrada bajo la pildora, sin salirse de la pantalla
     function calcularPosicion() {
@@ -40,20 +60,29 @@ PanelWindow {
         const p = objetivo.mapToItem(v.contentItem, 0, 0);
         const centro = Tema.barraMargenLados + p.x + objetivo.width / 2;
         const anchoPantalla = v.screen ? v.screen.width : 1920;
-        posX = Math.round(Math.max(Tema.margenPantalla,
-                          Math.min(centro - ancho / 2, anchoPantalla - ancho - Tema.margenPantalla)));
-        posY = Tema.barraMargenArriba + Tema.barraAlto + 8;
+        // Cerca del borde de la pantalla se une a él
+        const cerca = Tema.grosorMarco + 40;
+        let x = Math.round(centro - ancho / 2);
+        if (x < cerca) x = 0;
+        else if (x + ancho > anchoPantalla - cerca) x = anchoPantalla - ancho;
+        // Casi alineado con su cápsula: se alinea del todo
+        else if (Math.abs(x - capIzq) < 36) x = Math.round(capIzq);
+        else if (Math.abs(x + ancho - capDer) < 36) x = Math.round(capDer - ancho);
+        posX = x;
+        posY = Tema.barraAlto;
     }
 
     function abrir() {
         if (ventanaBarra) screen = ventanaBarra.screen;
         calcularPosicion();
+        medirPildora();
         abierto = true;
         abrio();
     }
 
     function cerrar() {
         if (!abierto) return;
+        medirPildora();
         abierto = false;
         cerro();
     }
@@ -63,7 +92,17 @@ PanelWindow {
         else abrir();
     }
 
-    visible: abierto
+    // 0 = cerrado, 1 = abierto. La ventana sigue viva hasta que termina la salida
+    property real progreso: 0
+
+    NumberAnimation { id: entrada; target: panel; property: "progreso"; to: 1; duration: Tema.animAbrir; easing.type: Easing.OutCubic }
+    NumberAnimation { id: salida; target: panel; property: "progreso"; to: 0; duration: Tema.animCerrar; easing.type: Easing.InCubic }
+
+    // Mientras se va, los clics pasan a lo que haya debajo
+    Region { id: sinClics }
+    mask: abierto ? null : sinClics
+
+    visible: abierto || progreso > 0
     color: "transparent"
 
     WlrLayershell.namespace: "panel"
@@ -83,18 +122,15 @@ PanelWindow {
     Connections {
         target: panel
         function onAbiertoChanged() {
-            if (!panel.abierto) return;
-            marco.opacity = 0;
-            desplazamiento.y = -8;
-            entrada.restart();
-            Qt.callLater(() => marco.forceActiveFocus());
+            if (panel.abierto) {
+                salida.stop();
+                entrada.restart();
+                Qt.callLater(() => marco.forceActiveFocus());
+            } else {
+                entrada.stop();
+                salida.restart();
+            }
         }
-    }
-
-    ParallelAnimation {
-        id: entrada
-        NumberAnimation { target: marco; property: "opacity"; to: 1; duration: 180; easing.type: Easing.OutCubic }
-        NumberAnimation { target: desplazamiento; property: "y"; to: 0; duration: 220; easing.type: Easing.OutCubic }
     }
 
     // Clic fuera de la tarjeta = cerrar
@@ -104,20 +140,53 @@ PanelWindow {
         onClicked: panel.cerrar()
     }
 
+    // ---------- Uniones con la cápsula y con el borde de la pantalla ----------
+    // fuera > 0: el panel sobresale de la cápsula por ese lado; < 0: queda por dentro
+    readonly property real fueraIzq: capIzq - marco.x
+    readonly property real fueraDer: marco.x + marco.width - capDer
+    readonly property bool pegadoIzq: marco.x <= Tema.grosorMarco
+    readonly property bool pegadoDer: marco.x + marco.width >= width - Tema.grosorMarco
+    readonly property int base: Tema.barraAlto
+
+    Item {
+        visible: marco.height > 0.5
+        // Esquinas redondas de la cápsula: se rellenan donde toca el panel
+        // (dos veces, corridas un píxel: así no queda una línea en la curva)
+        Esquina { lado: 3; radio: Tema.radioCapsula; x: panel.capIzq; y: panel.base - radio; visible: panel.fueraIzq > -radio }
+        Esquina { lado: 3; radio: Tema.radioCapsula; x: panel.capIzq + 1; y: panel.base - radio - 1; visible: panel.fueraIzq > -radio }
+        Esquina { lado: 2; radio: Tema.radioCapsula; x: panel.capDer - radio; y: panel.base - radio; visible: panel.fueraDer > -radio }
+        Esquina { lado: 2; radio: Tema.radioCapsula; x: panel.capDer - radio - 1; y: panel.base - radio - 1; visible: panel.fueraDer > -radio }
+        // Panel más ancho: curva entre el lado de la cápsula y el borde de arriba del panel
+        Esquina { lado: 2; radio: Math.max(0, Math.min(Tema.radioUnion, panel.fueraIzq)); x: panel.capIzq - radio; y: panel.base - radio }
+        Esquina { lado: 3; radio: Math.max(0, Math.min(Tema.radioUnion, panel.fueraDer)); x: panel.capDer; y: panel.base - radio }
+        // Panel más angosto: curva entre el borde de abajo de la cápsula y el lado del panel
+        Esquina { lado: 1; radio: Math.max(0, Math.min(Tema.radioUnion, -panel.fueraIzq - Tema.radioCapsula, marco.height)); x: marco.x - radio; y: panel.base }
+        Esquina { lado: 0; radio: Math.max(0, Math.min(Tema.radioUnion, -panel.fueraDer - Tema.radioCapsula, marco.height)); x: marco.x + marco.width; y: panel.base }
+        // Pegado al lado de la pantalla: curva debajo del panel
+        Esquina { lado: 0; visible: panel.pegadoIzq; radio: Math.min(Tema.radioUnion, marco.height); x: Tema.grosorMarco; y: marco.y + marco.height }
+        Esquina { lado: 1; visible: panel.pegadoDer; radio: Math.min(Tema.radioUnion, marco.height); x: panel.width - Tema.grosorMarco - radio; y: marco.y + marco.height }
+    }
+
     Rectangle {
         id: marco
 
-        x: panel.posX
-        y: panel.posY
-        width: panel.ancho
-        height: columna.implicitHeight + 32
-        radius: 16
-        color: Tema.fondoPanel
-        border.width: 1
-        border.color: Tema.borde
-        focus: true
+        // Sale de la cápsula a la altura de su píldora y crece hasta formar la
+        // tarjeta; al cerrar vuelve a ella
+        readonly property real t: panel.progreso
+        readonly property real altoFinal: columna.implicitHeight + 32
+        readonly property real curva: Math.min(16, height / 2)
 
-        transform: Translate { id: desplazamiento }
+        x: Tema.entre(panel.origen.x, panel.posX, t)
+        y: panel.base - 1   // solapa un píxel: sin línea de unión
+        width: Tema.entre(panel.origen.width, panel.ancho, t)
+        height: altoFinal * t
+        color: Tema.marco
+        topLeftRadius: Math.max(0, Math.min(curva, panel.fueraIzq))
+        topRightRadius: Math.max(0, Math.min(curva, panel.fueraDer))
+        bottomLeftRadius: panel.pegadoIzq ? 0 : curva
+        bottomRightRadius: panel.pegadoDer ? 0 : curva
+        clip: t < 1
+        focus: true
 
         Keys.onEscapePressed: panel.cerrar()
 
@@ -127,13 +196,21 @@ PanelWindow {
             acceptedButtons: Qt.AllButtons
         }
 
+        Item {
+            id: zonaFondo
+            opacity: columna.opacity
+            anchors.fill: parent
+            anchors.margins: 1
+        }
+
         Column {
             id: columna
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 16
+            // Ancho final desde el principio: el contenido se descubre, no se deforma
+            x: (marco.width - width) / 2
+            y: 16
+            width: panel.ancho - 32
+            opacity: Math.max(0, Math.min(1, (marco.t - 0.4) / 0.5))
             spacing: 14
 
             // Encabezado

@@ -121,10 +121,10 @@ Scope {
             border.width: 1
             border.color: Tema.borde
             opacity: osd.mostrando ? 1 : 0
-            scale: osd.mostrando ? 1 : 0.92
+            scale: osd.mostrando ? 1 : 0.82
 
-            Behavior on opacity { NumberAnimation { duration: 180 } }
-            Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Tema.animCambio } }
+            Behavior on scale { NumberAnimation { duration: Tema.animCambio; easing.type: Easing.OutCubic } }
 
             Text {
                 id: icono
@@ -160,7 +160,7 @@ Scope {
                     radius: 4
                     color: osd.tipo === "brillo" ? Tema.ambar : osd.silenciado ? Tema.tenue : Tema.verde
 
-                    Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                 }
             }
 

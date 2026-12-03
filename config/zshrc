@@ -424,3 +424,4 @@ unfunction _cargar_cache
 # =============================
 
 (( $+commands[fastfetch] )) && alias ff='fastfetch'
+respaldo() { sudo RESTIC_REPOSITORY=/mnt/respaldos/restic RESTIC_PASSWORD_FILE=/etc/restic/contraseña RESTIC_CACHE_DIR=/var/cache/restic restic "$@"; }

@@ -177,7 +177,8 @@ Scope {
             lectura.running = true;
             Qt.callLater(() => campo.forceActiveFocus());
         }
-        onCerro: ayuda.atajos = []
+        // Al terminar la salida, para que no se vacíe a la vista
+        onVisibleChanged: if (!visible) ayuda.atajos = []
 
         // ---------- Cabecera: titulo y buscador ----------
         Item {

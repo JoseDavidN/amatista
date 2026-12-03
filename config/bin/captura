@@ -6,7 +6,7 @@
 #   captura ventana    la ventana activa (Alt + Imprimir)
 #
 # Guarda en Imágenes/Capturas (carpeta de imágenes del usuario, xdg-user-dir), copia la imagen al portapapeles y avisa con
-# botones: Abrir (visor), Editar (satty) y Abrir carpeta (Nautilus).
+# botones: Abrir (visor), Editar (satty) y Abrir carpeta (Yazi, con la captura elegida).
 
 CARPETA="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/Capturas"
 ARCHIVO="$CARPETA/Captura_$(date +%Y-%m-%d_%H-%M-%S).png"
@@ -48,5 +48,5 @@ case "$accion" in
     abrir)   xdg-open "$ARCHIVO" ;;
     # satty: anotar, recortar, flechas, texto... (config en ~/.config/satty)
     editar)  satty --filename "$ARCHIVO" ;;
-    carpeta) nautilus --select "$ARCHIVO" ;;
+    carpeta) kitty --class yazi -e yazi "$ARCHIVO" ;;
 esac

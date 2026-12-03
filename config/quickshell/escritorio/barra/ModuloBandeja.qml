@@ -17,7 +17,7 @@ Rectangle {
     implicitWidth: fila.implicitWidth + 16
     implicitHeight: Tema.altoPildora
     radius: Tema.radioPildora
-    color: Tema.pildora
+    color: Tema.pildoraBarra
 
     // Algunas apps dan "nombre?path=carpeta": el icono está en esa carpeta
     function iconoDe(e) {
@@ -47,6 +47,7 @@ Rectangle {
                 height: 30
                 radius: 10
                 color: zona.containsMouse || panel.abierto ? Tema.pildoraHover : "transparent"
+                Behavior on color { ColorAnimation { duration: Tema.animHover } }
 
                 function abrirMenu() {
                     if (modelData.hasMenu) panel.alternar();
@@ -57,6 +58,8 @@ Rectangle {
                     anchors.centerIn: parent
                     implicitSize: 18
                     source: mod.iconoDe(celda.modelData)
+                    scale: zona.pressed ? 0.8 : zona.containsMouse ? 1.2 : 1
+                    Behavior on scale { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutBack; easing.overshoot: 2 } }
                     visible: source != "" && status === Image.Ready
                 }
                 Text {

@@ -403,7 +403,7 @@ PanelEmergente {
                 height: 34
                 radius: 17
                 color: activa ? Tema.acento : zonaP.containsMouse ? Tema.campoHover : Tema.campo
-                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on color { ColorAnimation { duration: Tema.animHover } }
                 Row {
                     anchors.centerIn: parent
                     spacing: 6

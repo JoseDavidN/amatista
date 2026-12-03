@@ -18,6 +18,10 @@ PanelWindow {
     property real posicionY: 0.22 // altura de la tarjeta (fraccion de la pantalla)
     default property alias contenido: cuerpo.data
 
+    // Píldora de la que sale, en la pantalla (ancho 0 = no viene de ninguna)
+    property rect origen: Qt.rect(0, 0, 0, 0)
+    readonly property bool dePildora: origen.width > 0
+
     signal abrio()
     signal cerro()
 
@@ -47,7 +51,18 @@ PanelWindow {
         else abrir();
     }
 
-    visible: abierto
+    // 0 = cerrado, 1 = abierto. La ventana sigue viva hasta que termina la salida
+    property real progreso: 0
+
+    NumberAnimation { id: entrada; target: sup; property: "progreso"; to: 1; duration: Tema.animAbrir; easing.type: sup.dePildora ? Easing.OutCubic : Easing.OutBack; easing.overshoot: 0.9 }
+    NumberAnimation { id: salida; target: sup; property: "progreso"; to: 0; duration: Tema.animCerrar; easing.type: Easing.InCubic }
+
+    // Mientras se va, los clics pasan a lo que haya debajo
+    Region { id: sinClics }
+    mask: abierto ? null : sinClics
+
+    visible: abierto || progreso > 0
+    onVisibleChanged: if (!visible) origen = Qt.rect(0, 0, 0, 0)
     color: "transparent"
 
     WlrLayershell.namespace: "superposicion"
@@ -62,20 +77,12 @@ PanelWindow {
         right: true
     }
 
-    onVisibleChanged: {
-        if (visible) {
-            velo.opacity = 0;
-            tarjeta.opacity = 0;
-            tarjeta.scale = 0.96;
-            entrada.restart();
+    Connections {
+        target: sup
+        function onAbiertoChanged() {
+            if (sup.abierto) { salida.stop(); entrada.restart(); }
+            else { entrada.stop(); salida.restart(); }
         }
-    }
-
-    ParallelAnimation {
-        id: entrada
-        NumberAnimation { target: velo; property: "opacity"; to: 1; duration: 160 }
-        NumberAnimation { target: tarjeta; property: "opacity"; to: 1; duration: 180; easing.type: Easing.OutCubic }
-        NumberAnimation { target: tarjeta; property: "scale"; to: 1; duration: 200; easing.type: Easing.OutCubic }
     }
 
     // Fondo oscurecido: clic = cerrar
@@ -83,6 +90,7 @@ PanelWindow {
         id: velo
         anchors.fill: parent
         color: Tema.velo
+        opacity: Math.max(0, Math.min(1, sup.progreso))
 
         MouseArea {
             anchors.fill: parent
@@ -93,13 +101,24 @@ PanelWindow {
     Rectangle {
         id: tarjeta
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * sup.posicionY)
+        readonly property real t: sup.progreso
+        readonly property bool morfo: sup.dePildora
         // Nunca más ancha que la pantalla (24 px de margen a cada lado)
-        width: Math.min(sup.ancho, parent.width - 48)
-        height: cuerpo.implicitHeight + 36
+        readonly property real anchoFinal: Math.min(sup.ancho, parent.width - 48)
+        readonly property real altoFinal: cuerpo.implicitHeight + 36
+        readonly property real xFinal: (parent.width - anchoFinal) / 2
+        readonly property real yFinal: Math.round(parent.height * sup.posicionY)
+
+        // Desde una píldora: nace en su borde inferior y crece hasta formar la tarjeta. Con el teclado: crece en su sitio
+        x: morfo ? Tema.entre(sup.origen.x, xFinal, t) : xFinal
+        y: morfo ? Tema.entre(sup.origen.y + sup.origen.height, yFinal, t) : yFinal
+        width: morfo ? Tema.entre(sup.origen.width, anchoFinal, t) : anchoFinal
+        height: morfo ? altoFinal * t : altoFinal
         radius: 18
         color: Tema.fondoTarjeta
+        opacity: morfo ? Math.min(1, t / 0.12) : Math.max(0, Math.min(1, t * 1.15))
+        scale: morfo ? 1 : 0.86 + 0.14 * t
+        clip: morfo && t < 1
         border.width: 1
         border.color: Tema.borde
 
@@ -110,10 +129,10 @@ PanelWindow {
 
         Column {
             id: cuerpo
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 18
+            x: (tarjeta.width - width) / 2
+            y: 18
+            width: tarjeta.anchoFinal - 36
+            opacity: tarjeta.morfo ? Math.max(0, Math.min(1, (tarjeta.t - 0.4) / 0.5)) : 1
             spacing: 14
         }
     }

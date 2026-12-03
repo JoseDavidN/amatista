@@ -34,6 +34,16 @@ Pildora {
 
     visible: actual !== null
 
+    fondo: FondoCaratula {
+        anchors.fill: parent
+        radio: mod.radius
+        tono: Tema.marco
+        caratula: mod.actual ? mod.actual.trackArtUrl : ""
+        desenfoque: 0.25
+        veloArriba: 0.3
+        veloAbajo: 0.5
+    }
+
     icono: "󰎆"
     colorIcono: actual && actual.isPlaying ? Tema.rosa : Tema.tenue
     texto: compacta ? "" : cancion.length > maxCaracteres ? cancion.slice(0, maxCaracteres - 1).trim() + "…" : cancion

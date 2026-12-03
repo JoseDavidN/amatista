@@ -15,7 +15,7 @@ Rectangle {
     border.width: 1
     border.color: activo ? Tema.acento : Tema.borde
 
-    Behavior on color { ColorAnimation { duration: 160 } }
+    Behavior on color { ColorAnimation { duration: Tema.animCambio } }
 
     Rectangle {
         width: 18
@@ -25,7 +25,7 @@ Rectangle {
         x: sw.activo ? sw.width - width - 3 : 3
         color: sw.activo ? Tema.fondo : Tema.tenue
 
-        Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Tema.animCambio; easing.type: Easing.OutCubic } }
     }
 
     MouseArea {

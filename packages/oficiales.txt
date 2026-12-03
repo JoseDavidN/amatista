@@ -71,6 +71,10 @@ nautilus
 file-roller
 gvfs
 ffmpegthumbnailer
+# Yazi: gestor de archivos en la terminal (Super+E, captura y selector de fondos)
+yazi
+# Montaje automático de memorias USB y discos externos, con aviso
+udiskie
 
 # Apps predeterminadas, livianas y con la paleta Amatista
 # (imágenes, video/audio, PDF; el texto se abre con Neovim en kitty)

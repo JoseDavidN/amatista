@@ -31,3 +31,5 @@ singleton ServicioActualizaciones 1.0 ServicioActualizaciones.qml
 ModuloRespaldos 1.0 ModuloRespaldos.qml
 PanelRespaldos 1.0 PanelRespaldos.qml
 singleton ServicioRespaldos 1.0 ServicioRespaldos.qml
+Capsula 1.0 Capsula.qml
+MarcoPantalla 1.0 MarcoPantalla.qml

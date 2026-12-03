@@ -25,7 +25,7 @@ PanelEmergente {
     // descartaría el submenú
     QsMenuOpener {
         id: raiz
-        menu: panel.abierto && panel.elemento ? panel.elemento.menu : null
+        menu: panel.visible && panel.elemento ? panel.elemento.menu : null
     }
     Instantiator {
         id: niveles

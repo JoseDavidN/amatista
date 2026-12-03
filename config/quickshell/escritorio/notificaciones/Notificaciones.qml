@@ -74,6 +74,21 @@ Scope {
         return Quickshell.iconPath(icono, true);
     }
 
+    // Icono de la app que envía, de respaldo si la imagen ya no existe
+    function iconoAppDe(n) {
+        const propio = String(n.appIcon || "");
+        if (propio !== "" && !/^(\/|file:)/.test(propio)) {
+            const ruta = Quickshell.iconPath(propio, true);
+            if (ruta !== "") return ruta;
+        }
+        for (const nombre of [String(n.desktopEntry || ""), String(n.appName || "")]) {
+            if (nombre === "") continue;
+            const e = DesktopEntries.heuristicLookup(nombre);
+            if (e && e.icon) return Quickshell.iconPath(e.icon, true);
+        }
+        return "";
+    }
+
     function accionesDe(n) {
         const lista = [];
         const acciones = n.actions;
@@ -93,7 +108,8 @@ Scope {
             app: String(n.appName || "Sistema"),
             resumen: String(n.summary || ""),
             cuerpo: String(n.body || ""),
-            icono: iconoPara(n),
+            icono: iconoPara(n) || iconoAppDe(n),
+            iconoApp: iconoAppDe(n),
             urgencia: urgenciaDe(n),
             duracion: duracionPara(n),
             acciones: accionesDe(n),
@@ -106,7 +122,7 @@ Scope {
     function copiar(o) {
         return {
             nid: o.nid, app: o.app, resumen: o.resumen, cuerpo: o.cuerpo,
-            icono: o.icono, urgencia: o.urgencia, duracion: o.duracion,
+            icono: o.icono, iconoApp: o.iconoApp, urgencia: o.urgencia, duracion: o.duracion,
             acciones: o.acciones, valor: o.valor, hora: o.hora,
             restaurada: o.restaurada
         };
@@ -269,9 +285,8 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-        // Respeta el espacio de Waybar para no taparla
-        exclusionMode: ExclusionMode.Normal
-        exclusiveZone: 0
+        // Llega hasta el filo: las tarjetas salen del marco de la pantalla
+        exclusionMode: ExclusionMode.Ignore
 
         anchors {
             top: true
@@ -279,7 +294,7 @@ Scope {
             right: true
         }
 
-        implicitWidth: Tema.anchoNotificacion + Tema.margenPantalla + 60
+        implicitWidth: Tema.anchoNotificacion + Tema.grosorMarco + 8
 
         mask: Region { item: lista }
 
@@ -288,12 +303,12 @@ Scope {
 
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: Tema.margenPantalla
-            anchors.rightMargin: Tema.margenPantalla
+            // Debajo de la cápsula derecha y de las curvas de unión
+            anchors.topMargin: Tema.barraAlto + Tema.radioUnion + 18
 
-            width: Tema.anchoNotificacion
+            width: parent.width
             height: contentHeight
-            spacing: 8
+            spacing: 32   // sitio para las curvas entre una y otra
             interactive: false
             model: servicio.popups
 
@@ -305,21 +320,17 @@ Scope {
             }
 
             add: Transition {
-                ParallelAnimation {
-                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 }
-                    NumberAnimation { property: "x"; from: 60; to: 0; duration: 280; easing.type: Easing.OutCubic }
-                }
+                NumberAnimation { property: "salida"; from: 0; to: 1; duration: Tema.animAbrir; easing.type: Easing.OutCubic }
             }
 
             remove: Transition {
-                ParallelAnimation {
-                    NumberAnimation { property: "opacity"; to: 0; duration: 180 }
-                    NumberAnimation { property: "x"; to: 60; duration: 200; easing.type: Easing.InCubic }
-                }
+                NumberAnimation { property: "salida"; to: 0; duration: Tema.animCerrar; easing.type: Easing.InCubic }
             }
 
+            // Tambien termina de salir la que se mueva a mitad de su entrada
             displaced: Transition {
-                NumberAnimation { property: "y"; duration: 240; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "y"; duration: Tema.animCambio; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "salida"; to: 1; duration: Tema.animCambio }
             }
         }
     }

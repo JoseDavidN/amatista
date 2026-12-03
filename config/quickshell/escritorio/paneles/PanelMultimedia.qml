@@ -27,6 +27,16 @@ PanelEmergente {
     colorIcono: Tema.rosa
     ancho: 640
 
+    // La carátula de lo que suena, desvanecida detrás del panel
+    fondo: FondoCaratula {
+        anchors.fill: parent
+        radio: 15
+        tono: Tema.marco
+        veloArriba: 1      // se funde con la cápsula de la que sale
+        veloMedio: 0.35
+        caratula: panel.visible && panel.r ? panel.r.trackArtUrl : ""
+    }
+
     // 83.4 s -> "1:23"
     function tiempo(s) {
         if (!s || s < 0 || !isFinite(s)) return "0:00";
@@ -69,7 +79,9 @@ PanelEmergente {
              : zonaBoton.containsMouse && habilitado ? Tema.campoHover
              : encendido ? Tema.campo : "transparent"
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Tema.animHover } }
+        scale: !habilitado ? 1 : zonaBoton.pressed ? 0.88 : zonaBoton.containsMouse ? 1.1 : 1
+        Behavior on scale { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutBack; easing.overshoot: 2 } }
 
         Text {
             anchors.centerIn: parent
@@ -84,6 +96,7 @@ PanelEmergente {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: boton.habilitado ? Qt.PointingHandCursor : Qt.ArrowCursor
+            anchors.margins: pressed ? -8 : 0
             onClicked: if (boton.habilitado) boton.clic()
         }
     }

@@ -26,7 +26,7 @@ Pildora {
     visible: s.hay && (s.mal || s.corriendo || pedida || panel.abierto)
     icono: String.fromCodePoint(s.mal ? 0xf163b : 0xf006f)
     colorIcono: s.mal ? Tema.error : Tema.cian
-    colorFondo: s.mal ? Tema.pildoraPeligro : Tema.pildora
+    colorFondo: s.mal ? Tema.pildoraPeligro : Tema.pildoraBarra
     tooltip: s.mal ? s.problemas.join("\n") : s.corriendo ? "Respaldo en marcha" : ""
 
     PanelRespaldos {

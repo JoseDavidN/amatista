@@ -85,6 +85,7 @@ PanelEmergente {
             required property string resumen
             required property string cuerpo
             required property string icono
+            required property string iconoApp
             required property int urgencia
             required property real hora
             property bool completa: false
@@ -113,9 +114,12 @@ PanelEmergente {
                 Image {
                     id: imagen
                     anchors.fill: parent
-                    source: fila.icono
-                    sourceSize.width: 56
-                    sourceSize.height: 56
+                    // Si la imagen ya no existe, el icono de la app
+                    property bool fallo: false
+                    source: fallo ? fila.iconoApp : fila.icono
+                    onStatusChanged: if (status === Image.Error) Qt.callLater(() => { if (fila.iconoApp !== "") fallo = true; })
+                    // Las copias en memoria ya vienen a su tamaño
+                    sourceSize: String(source).startsWith("itemgrabber:") ? undefined : Qt.size(56, 56)
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                     visible: status === Image.Ready

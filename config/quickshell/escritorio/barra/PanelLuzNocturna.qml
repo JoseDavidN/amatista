@@ -194,7 +194,7 @@ PanelEmergente {
         width: parent.width
         height: horas.implicitHeight
         opacity: panel.s.horarioActivo ? 1 : 0.5
-        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Behavior on opacity { NumberAnimation { duration: Tema.animHover } }
 
         Row {
             id: horas

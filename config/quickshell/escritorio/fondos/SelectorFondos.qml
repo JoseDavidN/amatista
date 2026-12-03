@@ -53,9 +53,6 @@ Scope {
         ventana.screen = pantallaEnfocada();
         abierto = true;
         recargar();
-        tarjeta.opacity = 0;
-        deslizamiento.y = 40;
-        entrada.restart();
         Qt.callLater(() => lista.forceActiveFocus());
     }
 
@@ -131,7 +128,25 @@ Scope {
     PanelWindow {
         id: ventana
 
-        visible: selector.abierto
+        // 0 = cerrado, 1 = abierto. La ventana sigue viva hasta que termina la salida
+        property real progreso: 0
+
+        NumberAnimation { id: entrada; target: ventana; property: "progreso"; to: 1; duration: Tema.animAbrir; easing.type: Easing.OutBack; easing.overshoot: 0.9 }
+        NumberAnimation { id: salida; target: ventana; property: "progreso"; to: 0; duration: Tema.animCerrar; easing.type: Easing.InCubic }
+
+        // Mientras se va, los clics pasan a lo que haya debajo
+        Region { id: sinClics }
+        mask: selector.abierto ? null : sinClics
+
+        visible: selector.abierto || progreso > 0
+
+        Connections {
+            target: selector
+            function onAbiertoChanged() {
+                if (selector.abierto) { salida.stop(); entrada.restart(); }
+                else { entrada.stop(); salida.restart(); }
+            }
+        }
         color: "transparent"
 
         WlrLayershell.namespace: "selector-fondos"
@@ -151,12 +166,6 @@ Scope {
             onClicked: selector.cerrar()
         }
 
-        ParallelAnimation {
-            id: entrada
-            NumberAnimation { target: tarjeta; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutCubic }
-            NumberAnimation { target: deslizamiento; property: "y"; to: 0; duration: 260; easing.type: Easing.OutCubic }
-        }
-
         Rectangle {
             id: tarjeta
 
@@ -171,7 +180,8 @@ Scope {
             border.width: 1
             border.color: Tema.borde
 
-            transform: Translate { id: deslizamiento }
+            opacity: Math.max(0, Math.min(1, ventana.progreso * 1.15))
+            transform: Translate { y: 90 * (1 - ventana.progreso) }
 
             // Evita que los clics dentro cierren el selector
             MouseArea {
@@ -214,7 +224,7 @@ Scope {
                                 radius: 17
                                 color: activa ? Tema.acento : zonaPestana.containsMouse ? Tema.campoHover : Tema.campo
 
-                                Behavior on color { ColorAnimation { duration: 140 } }
+                                Behavior on color { ColorAnimation { duration: Tema.animHover } }
 
                                 Row {
                                     id: filaPestana
@@ -280,7 +290,7 @@ Scope {
                             icono: "󰝰"
                             texto: "Abrir carpeta"
                             onClic: {
-                                Quickshell.execDetached(["nautilus", "--new-window", selector.carpeta]);
+                                Quickshell.execDetached(["kitty", "--class", "yazi", "-e", "yazi", selector.carpeta]);
                                 selector.cerrar();
                             }
                         }
@@ -341,7 +351,7 @@ Scope {
                         id: animDesplazar
                         target: lista
                         property: "contentX"
-                        duration: 220
+                        duration: Tema.animCambio
                         easing.type: Easing.OutCubic
                     }
 
@@ -398,7 +408,7 @@ Scope {
                             width: selector.anchoMiniatura
                             height: selector.altoMiniatura
 
-                            Behavior on anchors.topMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                            Behavior on anchors.topMargin { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutCubic } }
 
                             // Mientras carga
                             Rectangle {

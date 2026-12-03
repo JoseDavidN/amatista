@@ -23,7 +23,7 @@ Rectangle {
     border.width: resaltada ? 1 : 0
     border.color: Tema.conAlfa(Tema.acento, 0.35)
 
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Tema.animHover } }
 
     Text {
         id: textoIcono
@@ -36,6 +36,8 @@ Rectangle {
         color: fila.colorIcono
         font.family: Tema.fuenteBarra
         font.pixelSize: 18
+        scale: zona.pressed ? 0.85 : zona.containsMouse ? 1.18 : 1
+        Behavior on scale { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutBack; easing.overshoot: 2 } }
     }
 
     Column {

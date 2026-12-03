@@ -56,3 +56,11 @@ hl.window_rule({
     size   = "monitor_w*0.9 monitor_h*0.88",
     center = true,
 })
+
+-- Paneles de Quickshell: ya traen su propia animación (salen de su píldora),
+-- sin el desvanecido de Hyprland encima
+hl.layer_rule({
+    name    = "paneles-sin-desvanecido",
+    match   = { namespace = "^(panel|superposicion|selector-fondos)$" },
+    no_anim = true,
+})

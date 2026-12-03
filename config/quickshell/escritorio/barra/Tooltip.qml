@@ -12,7 +12,7 @@ PopupWindow {
     property string texto: ""
     property bool activo: false
 
-    visible: activo && texto !== "" && objetivo.QsWindow.window !== null
+    visible: (activo || burbuja.opacity > 0) && texto !== "" && objetivo.QsWindow.window !== null
     color: "transparent"
     implicitWidth: burbuja.implicitWidth
     implicitHeight: burbuja.implicitHeight
@@ -39,6 +39,11 @@ PopupWindow {
 
     Rectangle {
         id: burbuja
+        opacity: tip.activo ? 1 : 0
+        scale: tip.activo ? 1 : 0.85
+        transformOrigin: Item.Top
+        Behavior on opacity { NumberAnimation { duration: Tema.animHover } }
+        Behavior on scale { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutBack } }
         implicitWidth: etiqueta.implicitWidth + 20
         implicitHeight: etiqueta.implicitHeight + 14
         radius: 10

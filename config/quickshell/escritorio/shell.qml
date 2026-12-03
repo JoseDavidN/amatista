@@ -5,7 +5,7 @@
 //
 //   Notificaciones      reemplaza a mako
 //   Barra + paneles     reemplaza a Waybar, networkmanager-dmenu y blueman
-//   Lanzador            apps, fondos y sesión (reemplaza a rofi)
+//   Lanzador            apps fijadas, categorías y sesión (reemplaza a rofi)
 //   Bloqueo             reemplaza a hyprlock
 //   Inactividad         reemplaza a hypridle
 //   OSD y portapapeles

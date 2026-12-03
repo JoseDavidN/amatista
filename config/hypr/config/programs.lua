@@ -1,5 +1,5 @@
 return {
     terminal    = "kitty",
-    fileManager = "nautilus",
+    fileManager = "kitty --class yazi -e yazi",
     browser     = "mitis",
 }

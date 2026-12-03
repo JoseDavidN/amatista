@@ -20,11 +20,13 @@ Rectangle {
     property string texto2: ""
     property string tooltip: ""
     property int relleno: 10
-    property color colorFondo: Tema.pildora
+    property color colorFondo: Tema.pildoraBarra
     property color colorHover: Tema.pildoraHover
     property bool conHover: true
     // Resaltada mientras su panel esta abierto
     property bool activa: false
+    // Fondo opcional, detrás del icono y el texto
+    property alias fondo: zonaFondo.data
 
     signal clicIzquierdo()
     signal clicDerecho()
@@ -38,8 +40,20 @@ Rectangle {
     radius: Tema.radioPildora
     color: (conHover && encima) || activa ? colorHover : colorFondo
 
-    Behavior on color { ColorAnimation { duration: 120 } }
-    Behavior on implicitWidth { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    Behavior on color { ColorAnimation { duration: Tema.animHover } }
+    Behavior on implicitWidth { NumberAnimation { duration: Tema.animCambio; easing.type: Easing.OutCubic } }
+
+    // Al pulsar se hunde un poco (en píxeles, para que las anchas no exageren)
+    scale: zona.pressed ? 1 - 6 / Math.max(width, 40) : 1
+    Behavior on scale { NumberAnimation { duration: Tema.animClic; easing.type: Easing.OutBack; easing.overshoot: 3 } }
+
+    // El icono crece con el ratón encima o con su panel abierto
+    readonly property real escalaIcono: (conHover && encima) || activa ? 1.22 : 1
+
+    Item {
+        id: zonaFondo
+        anchors.fill: parent
+    }
 
     Row {
         id: fila
@@ -50,6 +64,8 @@ Rectangle {
             visible: pildora.icono !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: pildora.icono
+            scale: pildora.escalaIcono
+            Behavior on scale { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutBack; easing.overshoot: 2 } }
             color: pildora.colorIcono
             font.family: Tema.fuenteBarra
             font.pixelSize: pildora.tamanoIcono
@@ -75,6 +91,8 @@ Rectangle {
             visible: pildora.icono2 !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: pildora.icono2
+            scale: pildora.escalaIcono
+            Behavior on scale { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutBack; easing.overshoot: 2 } }
             color: pildora.colorIcono2
             font.family: Tema.fuenteBarra
             font.pixelSize: pildora.tamanoIcono
@@ -98,6 +116,8 @@ Rectangle {
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
 
+        // Compensa el hundimiento: un clic en el borde no se pierde
+        anchors.margins: pressed ? -6 : 0
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) pildora.clicDerecho();
             else if (mouse.button === Qt.MiddleButton) pildora.clicCentral();

@@ -41,6 +41,8 @@ Singleton {
 
     // ---------- Barra ----------
     readonly property color pildora:        "#34264b"
+    readonly property color marco:          "#2a1f3d"   // borde de la pantalla, cápsulas y paneles
+    readonly property color pildoraBarra:   Qt.rgba(64 / 255, 48 / 255, 92 / 255, 0)
     readonly property color pildoraHover:   "#40305c"
     readonly property color pildoraPeligro: "#4d2a48"
 
@@ -55,10 +57,21 @@ Singleton {
         return Qt.rgba(c.r, c.g, c.b, a);
     }
 
+    // Punto intermedio entre dos números (t de 0 a 1)
+    function entre(a, b, t) { return a + (b - a) * t; }
+
     // ---------- Tipografia ----------
     readonly property string fuente:       "JetBrains Mono"
     readonly property string fuenteIconos: "Symbols Nerd Font"
     readonly property string fuenteBarra:  "JetBrainsMono Nerd Font"
+
+    // ---------- Animaciones (milisegundos) ----------
+    // Subir o bajar estos valores cambia toda la interfaz
+    readonly property int animHover:  320   // pasar el ratón
+    readonly property int animClic:   220   // pulsar
+    readonly property int animCambio: 450   // interruptores, anchos, pestañas
+    readonly property int animAbrir:  620   // abrir paneles y ventanas
+    readonly property int animCerrar: 400   // cerrarlos
 
     // ---------- Formas y medidas ----------
     readonly property int radio:             14
@@ -66,10 +79,16 @@ Singleton {
     readonly property int margenPantalla:    12
     readonly property int anchoNotificacion: 360
 
-    readonly property int barraAlto:         52
-    readonly property int barraMargenArriba: 15
-    readonly property int barraMargenLados:  40
-    readonly property int barraEspacio:      8
-    readonly property int altoPildora:       40
+    readonly property int barraAlto:         54
+    readonly property int barraMargenArriba: 0
+    readonly property int barraMargenLados:  0
+    readonly property int barraEspacio:      4
+    readonly property int altoPildora:       36
     readonly property int radioPildora:      18
+
+    // ---------- Marco de la pantalla ----------
+    readonly property int grosorMarco:  14   // grosor del borde
+    readonly property int radioMarco:   24   // puntas redondeadas
+    readonly property int radioCapsula: 20   // esquinas de abajo de cada cápsula
+    readonly property int radioUnion:   16   // curva donde la cápsula sale del borde
 }

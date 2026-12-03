@@ -60,7 +60,7 @@ Rectangle {
     implicitWidth: fila.implicitWidth + 8
     implicitHeight: Tema.altoPildora
     radius: height / 2
-    color: Tema.fondoTarjeta
+    color: Tema.pildoraBarra
 
     MouseArea {
         anchors.fill: parent
@@ -101,8 +101,8 @@ Rectangle {
                      : "transparent"
                 opacity: esActivo || urgente || zona.containsMouse ? 1 : vacio ? 0.35 : 0.85
 
-                Behavior on color { ColorAnimation { duration: 200 } }
-                Behavior on opacity { NumberAnimation { duration: 200 } }
+                Behavior on color { ColorAnimation { duration: Tema.animHover } }
+                Behavior on opacity { NumberAnimation { duration: Tema.animHover } }
 
                 Text {
                     id: icono
@@ -111,6 +111,8 @@ Rectangle {
                     color: boton.estilo.color
                     font.family: Tema.fuenteIconos
                     font.pixelSize: 17
+                    scale: zona.pressed ? 0.8 : zona.containsMouse ? 1.25 : boton.esActivo ? 1.1 : 1
+                    Behavior on scale { NumberAnimation { duration: Tema.animHover; easing.type: Easing.OutBack; easing.overshoot: 2 } }
                 }
 
                 // Subrayado del activo (o rojo si es urgente)
@@ -122,7 +124,7 @@ Rectangle {
                     radius: 1
                     color: boton.urgente ? Tema.error : Tema.acento
 
-                    Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                    Behavior on width { NumberAnimation { duration: Tema.animCambio; easing.type: Easing.OutCubic } }
                 }
 
                 MouseArea {

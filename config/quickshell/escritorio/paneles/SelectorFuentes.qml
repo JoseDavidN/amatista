@@ -91,9 +91,9 @@ Item {
                         border.width: 2
                         border.color: burbuja.elegida ? Tema.acento : "transparent"
 
-                        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
-                        Behavior on opacity { NumberAnimation { duration: 150 } }
-                        Behavior on border.color { ColorAnimation { duration: 150 } }
+                        Behavior on scale { NumberAnimation { duration: Tema.animCambio; easing.type: Easing.OutBack } }
+                        Behavior on opacity { NumberAnimation { duration: Tema.animHover } }
+                        Behavior on border.color { ColorAnimation { duration: Tema.animHover } }
 
                         Image {
                             anchors.centerIn: parent

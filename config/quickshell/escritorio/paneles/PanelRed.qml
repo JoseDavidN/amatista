@@ -539,7 +539,7 @@ PanelEmergente {
                 height: 36
                 radius: 18
                 color: activa ? Tema.acento : zonaPestana.containsMouse ? Tema.campoHover : Tema.campo
-                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on color { ColorAnimation { duration: Tema.animHover } }
 
                 Row {
                     anchors.centerIn: parent
@@ -857,7 +857,7 @@ PanelEmergente {
             if (panel.ventanaBarra) screen = panel.ventanaBarra.screen;
             visible = true;
             tarjetaDialogo.opacity = 0;
-            tarjetaDialogo.scale = 0.96;
+            tarjetaDialogo.scale = 0.86;
             entradaDialogo.restart();
             Qt.callLater(() => campoClave.forceActiveFocus());
         }
@@ -906,8 +906,8 @@ PanelEmergente {
 
         ParallelAnimation {
             id: entradaDialogo
-            NumberAnimation { target: tarjetaDialogo; property: "opacity"; to: 1; duration: 180; easing.type: Easing.OutCubic }
-            NumberAnimation { target: tarjetaDialogo; property: "scale"; to: 1; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { target: tarjetaDialogo; property: "opacity"; to: 1; duration: Tema.animAbrir; easing.type: Easing.OutCubic }
+            NumberAnimation { target: tarjetaDialogo; property: "scale"; to: 1; duration: Tema.animAbrir; easing.type: Easing.OutCubic }
         }
 
         SequentialAnimation {
