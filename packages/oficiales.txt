@@ -14,8 +14,10 @@ qt6-wayland
 # Gráficos
 mesa
 
-# Terminal, editor y shell
+# Terminal, editor y shell. xdg-terminal-exec: la terminal que usan las
+# apps con Terminal=true (kitty, en ~/.config/xdg-terminals.list)
 kitty
+xdg-terminal-exec
 neovim
 zsh
 mise
@@ -66,22 +68,33 @@ upower
 plymouth
 greetd
 
-# Gestor de archivos (Nautilus, GTK4) con miniaturas de video, USB/papelera y comprimidos
-nautilus
-file-roller
-gvfs
-ffmpegthumbnailer
-# Yazi: gestor de archivos en la terminal (Super+E, captura y selector de fondos)
+# Gestor de archivos: Yazi en kitty, con vistas previas de imágenes, video,
+# PDF y SVG, búsqueda (fd, ripgrep) y comprimidos (7zip).
+# udiskie monta las memorias USB solo; gvfs da papelera y montajes a las apps GTK.
 yazi
-# Montaje automático de memorias USB y discos externos, con aviso
+ffmpeg
+7zip
+poppler
+fd
+ripgrep
+resvg
+imagemagick
 udiskie
+gvfs
 
 # Apps predeterminadas, livianas y con la paleta Amatista
-# (imágenes, video/audio, PDF; el texto se abre con Neovim en kitty)
-imv
+# Imágenes: lximage-qt (Qt, toma el tema de qt6ct) con WebP, TIFF, AVIF,
+# HEIC y JPEG XL. Video y audio: mpv. PDF: zathura. Texto: Neovim en kitty.
+lximage-qt
+qt6-imageformats
+kimageformats
 mpv
 zathura
 zathura-pdf-mupdf
+
+# Mitis (navegador predeterminado) se instala como AppImage desde su servidor
+# (script instalar-mitis) y se actualiza solo. fuse2 monta el AppImage.
+fuse2
 
 # Llavero de contraseñas (wifi, git, navegadores, claves SSH)
 gnome-keyring

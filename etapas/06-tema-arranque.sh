@@ -35,6 +35,11 @@ if ! grep -qE '^HOOKS=\(.*\bplymouth\b' /etc/mkinitcpio.conf; then
   sudo sed -i -E '/^HOOKS=/ s/\b(systemd|udev)\b/& plymouth/' /etc/mkinitcpio.conf
 fi
 sudo plymouth-set-default-theme amatista
+# NVIDIA (controlador propio): sin el gancho "kms" la imagen de arranque no
+# carga nouveau antes que nvidia (recomendación de la wiki de Arch)
+if pacman -Qq nvidia-open-dkms &>/dev/null; then
+  sudo sed -i -E '/^HOOKS=/ s/ kms\b//' /etc/mkinitcpio.conf
+fi
 sudo mkinitcpio -P
 
 # ---------- Consolas de texto (Ctrl+Alt+F2 ... F6) ----------

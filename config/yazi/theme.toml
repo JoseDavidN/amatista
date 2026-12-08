@@ -1,0 +1,129 @@
+# ==========================================================
+# Yazi - paleta Amatista
+# Ubicacion: ~/.config/yazi/theme.toml
+# Mismos colores que Comun/Tema.qml y kitty/amatista.conf
+# ==========================================================
+
+[mgr]
+cwd             = { fg = "#b98cff", bold = true }
+find_keyword    = { fg = "#ffcf85", bold = true, underline = true }
+find_position   = { fg = "#ff9ad5", bold = true }
+symlink_target  = { fg = "#8fd3ff", italic = true }
+marker_copied   = { fg = "#9ee6b0", bg = "#9ee6b0" }
+marker_cut      = { fg = "#ff7a9a", bg = "#ff7a9a" }
+marker_marked   = { fg = "#8fd3ff", bg = "#8fd3ff" }
+marker_selected = { fg = "#b98cff", bg = "#b98cff" }
+count_copied    = { fg = "#2a1f3d", bg = "#9ee6b0" }
+count_cut       = { fg = "#2a1f3d", bg = "#ff7a9a" }
+count_selected  = { fg = "#2a1f3d", bg = "#b98cff" }
+border_symbol   = "│"
+border_style    = { fg = "#52406f" }
+
+[indicator]
+parent  = { fg = "#f3eaff", bg = "#40305c" }
+current = { fg = "#2a1f3d", bg = "#b98cff", bold = true }
+preview = { fg = "#f3eaff", bg = "#40305c" }
+padding = { open = "", close = "" }
+
+[tabs]
+active    = { fg = "#2a1f3d", bg = "#b98cff", bold = true }
+inactive  = { fg = "#a08cc0", bg = "#34264b" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#2a1f3d", bg = "#b98cff", bold = true }
+normal_alt  = { fg = "#b98cff", bg = "#34264b" }
+select_main = { fg = "#2a1f3d", bg = "#ff9ad5", bold = true }
+select_alt  = { fg = "#ff9ad5", bg = "#34264b" }
+unset_main  = { fg = "#2a1f3d", bg = "#ffcf85", bold = true }
+unset_alt   = { fg = "#ffcf85", bg = "#34264b" }
+
+[status]
+overall         = { fg = "#d4c2f0", bg = "#2a1f3d" }
+sep_left        = { open = "", close = "" }
+sep_right       = { open = "", close = "" }
+perm_type       = { fg = "#b98cff" }
+perm_read       = { fg = "#ffcf85" }
+perm_write      = { fg = "#ff7a9a" }
+perm_exec       = { fg = "#9ee6b0" }
+perm_sep        = { fg = "#6b5a8a" }
+progress_label  = { fg = "#f3eaff", bold = true }
+progress_normal = { fg = "#b98cff", bg = "#34264b" }
+progress_error  = { fg = "#ff7a9a", bg = "#34264b" }
+
+[which]
+cols            = 3
+mask            = { bg = "#241a36" }
+cand            = { fg = "#8fd3ff" }
+rest            = { fg = "#a08cc0" }
+desc            = { fg = "#d0a8ff" }
+separator       = "  "
+separator_style = { fg = "#6b5a8a" }
+
+[confirm]
+border     = { fg = "#b98cff" }
+title      = { fg = "#b98cff", bold = true }
+body       = { fg = "#f3eaff" }
+list       = { fg = "#d4c2f0" }
+btn_yes    = { fg = "#2a1f3d", bg = "#b98cff", bold = true }
+btn_no     = { fg = "#d4c2f0", bg = "#34264b" }
+btn_labels = ["  [S]í  ", "  (N)o  "]
+
+[spot]
+border   = { fg = "#b98cff" }
+title    = { fg = "#b98cff", bold = true }
+tbl_col  = { fg = "#8fd3ff" }
+tbl_cell = { fg = "#2a1f3d", bg = "#b98cff" }
+
+[notify]
+title_info  = { fg = "#9ee6b0" }
+title_warn  = { fg = "#ffcf85" }
+title_error = { fg = "#ff7a9a" }
+
+[pick]
+border   = { fg = "#b98cff" }
+active   = { fg = "#2a1f3d", bg = "#b98cff", bold = true }
+inactive = { fg = "#d4c2f0" }
+
+[input]
+border   = { fg = "#b98cff" }
+title    = { fg = "#b98cff", bold = true }
+value    = { fg = "#f3eaff" }
+selected = { bg = "#52406f" }
+
+[cmp]
+border   = { fg = "#b98cff" }
+active   = { fg = "#2a1f3d", bg = "#b98cff" }
+inactive = { fg = "#d4c2f0" }
+
+[tasks]
+border  = { fg = "#b98cff" }
+title   = { fg = "#b98cff", bold = true }
+hovered = { fg = "#2a1f3d", bg = "#b98cff" }
+
+[help]
+border  = { fg = "#b98cff" }
+chord   = { fg = "#8fd3ff" }
+action  = { fg = "#d0a8ff" }
+hovered = { bg = "#40305c", bold = true }
+
+# Colores por tipo de archivo (el primero que coincide gana)
+[filetype]
+rules = [
+	# Imágenes
+	{ mime = "image/*", fg = "#ff9ad5" },
+	# Video y audio
+	{ mime = "{audio,video}/*", fg = "#ffa477" },
+	# Comprimidos
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#ffcf85" },
+	# Documentos
+	{ mime = "application/{pdf,doc,rtf,vnd.*}", fg = "#e8b48a" },
+	# Enlaces rotos
+	{ url = "*", is = "orphan", fg = "#ff7a9a", crossed = true },
+	# Ejecutables
+	{ url = "*", is = "exec", fg = "#9ee6b0" },
+	# Archivos y carpetas
+	{ url = "*", fg = "#f3eaff" },
+	{ url = "*/", fg = "#b98cff", bold = true },
+]

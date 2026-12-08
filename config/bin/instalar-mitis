@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Instala (o reinstala) Mitis, el navegador de Amatista, como AppImage.
+#
+#   instalar-mitis
+#
+# Descarga la última versión del servidor de Mitis, comprueba su SHA-256 y la
+# deja en ~/.local/share/mitis/Mitis.AppImage. Esa carpeta es del usuario, así
+# que después Mitis se actualiza solo (botón de actualización en su barra).
+# También crea su entrada de aplicación e icono y lo deja como navegador
+# predeterminado (enlaces, http, https y archivos .html).
+set -euo pipefail
+
+SERVIDOR="${MITIS_SERVIDOR:-https://mitis.startcode.com.co/download}"
+CARPETA="$HOME/.local/share/mitis"
+APPIMAGE="$CARPETA/Mitis.AppImage"
+APLICACIONES="$HOME/.local/share/applications"
+ICONOS="$HOME/.local/share/icons/hicolor/scalable/apps"
+
+temporal="$(mktemp -d)"
+trap 'rm -rf "$temporal"' EXIT
+
+# version.txt: una clave por línea (version=..., linux=<archivo>, linux_sha256=...)
+curl -fsSL --retry 3 --retry-delay 5 "$SERVIDOR/version.txt" -o "$temporal/version.txt"
+clave() { sed -n "s/^$1=//p" "$temporal/version.txt" | tr -d '\r' | head -n 1; }
+version="$(clave version)"
+archivo="$(clave linux)"
+suma="$(clave linux_sha256)"
+if [[ -z "$archivo" || "$archivo" == */* || ${#suma} -ne 64 ]]; then
+  echo "El servidor de Mitis respondió algo inesperado." >&2
+  exit 1
+fi
+
+echo "Descargando Mitis $version..."
+curl -fL --retry 3 --retry-delay 5 --progress-bar "$SERVIDOR/$archivo" -o "$temporal/$archivo"
+echo "$suma  $temporal/$archivo" | sha256sum -c --quiet -
+
+mkdir -p "$CARPETA" "$HOME/.local/bin" "$APLICACIONES" "$ICONOS"
+install -m755 "$temporal/$archivo" "$APPIMAGE"
+# Comando "mitis" (lo usan Super+B y la terminal)
+ln -sf "$APPIMAGE" "$HOME/.local/bin/mitis"
+
+# Icono: el que trae el propio AppImage (se extrae sin montarlo)
+(
+  cd "$temporal"
+  "$APPIMAGE" --appimage-extract 'usr/share/icons/hicolor/scalable/apps/mitis.svg' >/dev/null 2>&1 || true
+)
+if [[ -f "$temporal/squashfs-root/usr/share/icons/hicolor/scalable/apps/mitis.svg" ]]; then
+  install -m644 "$temporal/squashfs-root/usr/share/icons/hicolor/scalable/apps/mitis.svg" "$ICONOS/mitis.svg"
+fi
+
+# Entrada de aplicación con la ruta completa: los portales y otras apps que
+# abren enlaces no siempre tienen ~/.local/bin en su PATH. Es la misma que
+# crea Mitis al elegirlo como predeterminado, así que no se pisan.
+cat > "$APLICACIONES/mitis.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Mitis
+GenericName=Navegador web
+Comment=Navegador web ligero y con interfaz propia
+Exec="$APPIMAGE" %U
+Icon=mitis
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+Keywords=web;navegador;internet;browser;
+StartupNotify=true
+StartupWMClass=Mitis
+DESKTOP
+
+# Navegador predeterminado
+for tipo in text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https; do
+  xdg-mime default mitis.desktop "$tipo"
+done
+xdg-settings set default-web-browser mitis.desktop 2>/dev/null || true
+update-desktop-database "$APLICACIONES" 2>/dev/null || true
+
+echo "Mitis $version instalado en $APPIMAGE (navegador predeterminado)."

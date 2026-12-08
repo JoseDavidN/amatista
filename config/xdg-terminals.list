@@ -1,0 +1,4 @@
+# Terminal predeterminada (xdg-terminal-exec): la usan las apps con
+# Terminal=true en su .desktop y cualquier programa que pida "una terminal".
+# Ubicacion: ~/.config/xdg-terminals.list
+kitty.desktop

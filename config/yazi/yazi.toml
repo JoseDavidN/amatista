@@ -1,0 +1,30 @@
+# ==========================================================
+# Yazi - gestor de archivos de Amatista
+# Ubicacion: ~/.config/yazi/yazi.toml
+# Los colores estan en theme.toml (paleta Amatista)
+# ==========================================================
+
+[mgr]
+ratio          = [1, 3, 4]      # carpeta padre · actual · vista previa
+sort_by        = "natural"
+sort_sensitive = false
+sort_dir_first = true
+sort_translit  = true           # "Árbol" se ordena junto a "Arbol"
+linemode       = "size"
+show_hidden    = false          # "." los muestra u oculta
+show_symlink   = true
+scrolloff      = 5
+
+[preview]
+wrap          = "no"
+tab_size      = 4
+max_width     = 1200
+max_height    = 1600
+image_filter  = "lanczos3"
+image_quality = 80
+
+# Abrir con: lo demas usa xdg-open, que ya apunta a lximage-qt, mpv y zathura
+[opener]
+edit = [
+	{ run = "nvim %s", block = true, desc = "Editar con Neovim" },
+]

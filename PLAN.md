@@ -100,6 +100,30 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] **Panel de luz nocturna**: encender / apagar y horario automático (clic en la píldora;
       clic derecho alterna directo).
 
+- [x] **Lanzador centrado**: apps fijadas (Ctrl+P o clic derecho), categorías en 3 columnas,
+      búsqueda en apps y sesión, botones de sesión abajo. Sin fondos (tienen su selector, Super+W).
+      Estado en `~/.local/state/amatista/lanzador.json`.
+- [ ] **Yazi en lugar de Nautilus**: tema Amatista, vistas previas en kitty, carpetas por
+      `xdg-mime`, USB con udiskie. Fuera Nautilus, file-roller, ffmpegthumbnailer y el
+      bloqueo de `localsearch`.
+  - [ ] Verificar en el equipo: vistas previas, abrir carpeta desde Captura y Fondos, USB.
+
+### Sistema normalizado (antes de empaquetar)
+
+- [x] **Navegador**: Mitis como AppImage desde su servidor (`instalar-mitis`), en
+      `~/.local/share/mitis` para que se actualice solo; predeterminado para enlaces y HTML.
+- [x] **Controladores por detección** (`lib/hardware.sh`): microcódigo Intel/AMD, Vulkan
+      solo con controlador completo (Intel desde Broadwell, AMD con `amdgpu`), NVIDIA Turing o más nueva con `nvidia-open-dkms` (+ cabeceras de cada
+      kernel, VA-API y sin el gancho `kms`), `sof-firmware` en portátiles Intel con DSP.
+- [x] **Terminal predeterminada**: `xdg-terminal-exec` con kitty.
+- [x] **Imágenes**: lximage-qt (Qt, tema de qt6ct) en lugar de imv, con HEIC, AVIF y JPEG XL.
+      Video: se queda mpv.
+- [x] **Markdown**: vista previa en Neovim (render-markdown.nvim, `<leader>mp`).
+- [x] **EDITOR=nvim** en Hyprland y zsh; `~/.local/bin` en el PATH de Hyprland.
+- [ ] Verificar en el equipo (y en la máquina virtual para la instalación limpia).
+- [ ] Pendientes: portal de archivos (`xdg-desktop-portal-gtk`), sistemas de archivos de
+      USB, impresoras, oficina, fuentes, comprimidos desde el navegador, hora automática.
+
 ### Barra completa
 
 - [x] 1. Bandeja del sistema (menús con el tema y submenús; solo si hay apps)

@@ -18,7 +18,7 @@ copiar() {
   echo "copiado: $destino"
 }
 
-for carpeta in hypr kitty nvim quickshell gtk-3.0 gtk-4.0 qt6ct xdg-desktop-portal imv mpv zathura satty fastfetch; do
+for carpeta in hypr kitty yazi nvim quickshell gtk-3.0 gtk-4.0 qt6ct xdg-desktop-portal lximage-qt mpv zathura satty fastfetch; do
   copiar "$REPO/config/$carpeta" "$DESTINO/$carpeta"
 done
 
@@ -35,18 +35,14 @@ for c in $(hw_correcciones); do
 done
 
 copiar "$REPO/config/zshrc" "$HOME/.zshrc"
+# Terminal predeterminada para xdg-terminal-exec (kitty)
+copiar "$REPO/config/xdg-terminals.list" "$DESTINO/xdg-terminals.list"
 
-# Nautilus: "Abrir terminal aquí" con kitty (clic derecho > Scripts),
-# y Nautilus como programa predeterminado para abrir carpetas
-for script in "$REPO"/config/nautilus-scripts/*; do
-  install -Dm755 "$script" "$HOME/.local/share/nautilus/scripts/$(basename "$script")"
-done
-xdg-mime default org.gnome.Nautilus.desktop inode/directory
 
 # Apps predeterminadas: cada una se asigna a los tipos de archivo que
 # declara en su .desktop (xdg-mime acepta un solo tipo por llamada). Si dos
 # apps declaran el mismo tipo, gana la última: zathura también abre imágenes,
-# por eso va antes que imv.
+# por eso va antes que lximage-qt.
 predeterminada() {
   local archivo tipo
   archivo="$HOME/.local/share/applications/$1"
@@ -62,9 +58,18 @@ sed -e 's/^Exec=nvim/Exec=kitty -e nvim/' -e 's/^Terminal=true/Terminal=false/' 
   /usr/share/applications/nvim.desktop > "$HOME/.local/share/applications/nvim.desktop"
 
 predeterminada org.pwmt.zathura-pdf-mupdf.desktop  # PDF
-predeterminada imv-dir.desktop                     # imágenes (con las demás de la carpeta)
+predeterminada lximage-qt.desktop                  # imágenes (con las demás de la carpeta)
 predeterminada mpv.desktop                         # video y audio
 predeterminada nvim.desktop                        # texto y scripts
+# Formatos que lximage-qt abre (con kimageformats) pero no declara: fotos
+# de celular (HEIC, AVIF) y JPEG XL
+for tipo in image/avif image/heic image/heif image/jxl; do
+  xdg-mime default lximage-qt.desktop "$tipo"
+done
+# Markdown en Neovim, con vista previa (render-markdown.nvim)
+for tipo in text/markdown text/x-markdown; do
+  xdg-mime default nvim.desktop "$tipo"
+done
 
 # Servicios de usuario (cambio automático de audio)
 for servicio in "$REPO"/config/systemd/user/*.service; do
@@ -77,10 +82,23 @@ for app in "$REPO"/config/applications/*.desktop; do
   install -Dm644 "$app" "$HOME/.local/share/applications/$(basename "$app")"
 done
 
+# Carpetas: se abren con Yazi dentro de kitty (config/applications/yazi.desktop)
+xdg-mime default yazi.desktop inode/directory
+
 # Scripts propios (bloquear, ...) en ~/.local/bin
 for script in "$REPO"/config/bin/*; do
   install -Dm755 "$script" "$HOME/.local/bin/$(basename "$script")"
 done
+
+# Mitis, el navegador predeterminado (AppImage que se actualiza solo).
+# Si ya está instalado no se descarga otra vez: se actualiza desde Mitis.
+if [[ -x "$HOME/.local/share/mitis/Mitis.AppImage" ]]; then
+  echo "Mitis ya instalado"
+else
+  # Sin conexión o sin servidor no se detiene la instalación: se puede
+  # repetir después con "instalar-mitis"
+  "$HOME/.local/bin/instalar-mitis" || echo "aviso: no se pudo instalar Mitis; ejecuta instalar-mitis más tarde"
+fi
 
 # Tema GTK: sin esto gtk.css (paleta Amatista) no se aplica, porque sus
 # colores solo los usan adw-gtk3-dark (GTK3) y libadwaita en modo oscuro (GTK4)
@@ -127,6 +145,11 @@ printf '[Icon Theme]\nInherits=Amatista\n' > "$HOME/.icons/default/index.theme"
 xdg-user-dirs-update
 FONDOS="$(xdg-user-dir PICTURES)/wallpaper"
 install -Dm644 "$REPO/assets/amatista.png" "$FONDOS/amatista.png"
+# Fondos propios de Amatista (herramientas/construir-fondos.py): geoda,
+# valle de cristal y facetas
+for fondo in geoda valle facetas; do
+  install -Dm644 "$REPO/assets/amatista-$fondo.png" "$FONDOS/amatista-$fondo.png"
+done
 # Fondos incluidos en Hyprland y en Arch (archlinux-wallpaper): se copian,
 # no se mueven, porque pertenecen a sus paquetes
 for f in /usr/share/hypr/wall*.png; do

@@ -1,0 +1,14 @@
+[Desktop Entry]
+# Reemplaza al yazi.desktop del paquete: abre Yazi dentro de kitty
+# (el original pide "una terminal" y xdg-open no sabe cuál usar).
+# Es el programa predeterminado para abrir carpetas (inode/directory).
+Type=Application
+Name=Archivos
+GenericName=Gestor de archivos
+Comment=Explorar carpetas con Yazi
+Icon=system-file-manager
+Exec=kitty --class yazi -e yazi %f
+Terminal=false
+MimeType=inode/directory;
+Categories=System;FileManager;
+Keywords=yazi;archivos;carpetas;explorador;nautilus;

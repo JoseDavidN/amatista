@@ -27,6 +27,3 @@ systemctl --user enable gnome-keyring-daemon.socket gcr-ssh-agent.socket
 # git guarda usuario y token en el llavero
 git config --global credential.helper /usr/lib/git-core/git-credential-libsecret
 
-# Sin el indexador de archivos de GNOME (lo trae Nautilus): consume CPU y disco
-# en segundo plano. La búsqueda de Nautilus sigue funcionando sin él.
-systemctl --user mask localsearch-3.service localsearch-control-3.service localsearch-writeback-3.service
