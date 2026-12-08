@@ -2,41 +2,22 @@
 set -euo pipefail
 
 # Copia la configuración (sin enlaces): al terminar la instalación
-# la carpeta del repo se puede borrar sin romper nada.
+# la carpeta del repo se puede borrar sin romper nada. Cada archivo queda con
+# su huella para que amatista-actualizar sepa cuáles editaste
+# (lib/sincronizar.sh): ~/.config, ~/.zshrc, scripts de ~/.local/bin,
+# apps de ~/.local/share/applications y servicios de usuario.
 
-DESTINO="$HOME/.config"
-FECHA="$(date +%Y%m%d-%H%M%S)"
-
-copiar() {
-  local origen="$1" destino="$2"
-  if [[ -e "$destino" || -L "$destino" ]]; then
-    mv "$destino" "$destino.respaldo-$FECHA"
-    echo "respaldo: $destino.respaldo-$FECHA"
-  fi
-  mkdir -p "$(dirname "$destino")"
-  cp -a "$origen" "$destino"
-  echo "copiado: $destino"
-}
-
-for carpeta in hypr kitty yazi nvim quickshell gtk-3.0 gtk-4.0 qt6ct xdg-desktop-portal lximage-qt mpv zathura satty fastfetch; do
-  copiar "$REPO/config/$carpeta" "$DESTINO/$carpeta"
-done
-
-# qt6ct necesita la ruta completa de la paleta
-sed -i "s|@HOME@|$HOME|" "$DESTINO/qt6ct/qt6ct.conf"
-
-# Correcciones de hardware detectadas (por ejemplo, el perfil de audio)
 source "$REPO/lib/hardware.sh"
-for c in $(hw_correcciones); do
-  if [[ -d "$REPO/sistema/hardware/$c/config" ]]; then
-    cp -a "$REPO/sistema/hardware/$c/config/." "$DESTINO/"
-    echo "corrección de hardware: $c"
-  fi
-done
+source "$REPO/lib/sincronizar.sh"
+source "$REPO/lib/actualizacion.sh"
 
-copiar "$REPO/config/zshrc" "$HOME/.zshrc"
-# Terminal predeterminada para xdg-terminal-exec (kitty)
-copiar "$REPO/config/xdg-terminals.list" "$DESTINO/xdg-terminals.list"
+# Carpetas de usuario con su nombre en el idioma del sistema (Imágenes,
+# Vídeos, Descargas...), antes de copiar: hyprpaper.conf apunta a los fondos
+xdg-user-dirs-update
+FONDOS="$(xdg-user-dir PICTURES)/wallpaper"
+export FONDOS
+
+sincronizar_configuracion instalar
 
 
 # Apps predeterminadas: cada una se asigna a los tipos de archivo que
@@ -71,24 +52,8 @@ for tipo in text/markdown text/x-markdown; do
   xdg-mime default nvim.desktop "$tipo"
 done
 
-# Servicios de usuario (cambio automático de audio)
-for servicio in "$REPO"/config/systemd/user/*.service; do
-  install -Dm644 "$servicio" "$DESTINO/systemd/user/$(basename "$servicio")"
-done
-
-# Apps ocultas en el lanzador (herramientas que traen otros paquetes,
-# como las pruebas de cámara de v4l-utils)
-for app in "$REPO"/config/applications/*.desktop; do
-  install -Dm644 "$app" "$HOME/.local/share/applications/$(basename "$app")"
-done
-
 # Carpetas: se abren con Yazi dentro de kitty (config/applications/yazi.desktop)
 xdg-mime default yazi.desktop inode/directory
-
-# Scripts propios (bloquear, ...) en ~/.local/bin
-for script in "$REPO"/config/bin/*; do
-  install -Dm755 "$script" "$HOME/.local/bin/$(basename "$script")"
-done
 
 # Mitis, el navegador predeterminado (AppImage que se actualiza solo).
 # Si ya está instalado no se descarga otra vez: se actualiza desde Mitis.
@@ -139,11 +104,7 @@ gsettings set org.gnome.desktop.interface cursor-size 24
 mkdir -p "$HOME/.icons/default"
 printf '[Icon Theme]\nInherits=Amatista\n' > "$HOME/.icons/default/index.theme"
 
-# Fondos de pantalla (los lee el selector, Super + W). Primero se crean las
-# carpetas de usuario con su nombre en el idioma del sistema (Imágenes,
-# Vídeos, Descargas...), para no duplicarlas con nombres mal escritos.
-xdg-user-dirs-update
-FONDOS="$(xdg-user-dir PICTURES)/wallpaper"
+# Fondos de pantalla (los lee el selector, Super + W)
 install -Dm644 "$REPO/assets/amatista.png" "$FONDOS/amatista.png"
 # Fondos propios de Amatista (herramientas/construir-fondos.py): geoda,
 # valle de cristal y facetas
@@ -159,4 +120,8 @@ for f in /usr/share/hypr/wall*.png; do
 done
 find /usr/share/backgrounds/archlinux -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' \) \
   -exec cp -n -t "$FONDOS" {} + 2>/dev/null || true
-sed -i "s|~/Imágenes/wallpaper|$FONDOS|" "$DESTINO/hypr/hyprpaper.conf"
+
+# Copia local del repo para amatista-actualizar (~/.local/share/amatista).
+# Esta instalación ya incluye lo que hacen las migraciones actuales.
+preparar_copia_local
+migraciones_marcar_todas

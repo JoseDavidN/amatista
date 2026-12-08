@@ -98,6 +98,7 @@ caja "$(gum style --foreground "$ACENTO" --bold 'Se instalará')" "" \
   "· Hyprland con la barra, menús, notificaciones y bloqueo de Quickshell" \
   "· Tema Amatista en GTK, Qt, terminal, cursor, iconos y apps" \
   "· Inicio de sesión gráfico, y GRUB, Plymouth y consola con el tema" \
+  "· Actualizaciones desde la barra o con amatista-actualizar" \
   "" \
   "$(gum style --foreground "$TENUE" "Tu configuración actual se respalda (.respaldo-FECHA).")"
 echo

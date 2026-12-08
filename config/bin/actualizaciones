@@ -2,9 +2,11 @@
 # Actualizaciones pendientes, para la barra.
 #
 #   actualizaciones listar    R|paquete|actual|nueva  (Arch)   A|...  (AUR)
+#                             M|Amatista|actual|nueva|cambios  N|archivos por revisar
 #                             FALTA  si no está pacman-contrib
-#                             ERROR|arch  o  ERROR|aur  si no se pudo consultar
-#   actualizaciones instalar  actualiza todo (abrir dentro de una terminal)
+#                             ERROR|arch, ERROR|aur o ERROR|amatista  si no se pudo consultar
+#   actualizaciones instalar  actualiza todo: Amatista, Arch y AUR (abrir dentro de una terminal)
+#   actualizaciones revisar   archivos de configuración .nuevo (abrir dentro de una terminal)
 export LC_ALL=C
 
 campos() { sed -n "s/^\([^ ]*\) \([^ ]*\) -> \([^ ]*\).*/$1|\1|\2|\3/p"; }
@@ -29,20 +31,33 @@ case "$1" in
             grep -qiE 'error|timeout|no such host|unreachable|failed' "$errores" && echo "ERROR|aur"
             rm -f "$errores"
         fi
+        # Amatista (versión nueva en GitHub y archivos .nuevo por revisar)
+        if command -v amatista-actualizar >/dev/null; then
+            amatista-actualizar comprobar
+        fi
         ;;
 
     instalar)
         # En español si el sistema lo está
         unset LC_ALL
-        if command -v yay >/dev/null; then yay -Syu; else sudo pacman -Syu; fi
+        # amatista-actualizar también actualiza Arch y el AUR
+        if command -v amatista-actualizar >/dev/null; then amatista-actualizar
+        elif command -v yay >/dev/null; then yay -Syu; else sudo pacman -Syu; fi
         printf '\nEnter para cerrar '
         # La barra vuelve a comprobar
         qs -c escritorio ipc call actualizaciones comprobar >/dev/null 2>&1
         read -r _
         ;;
 
+    revisar)
+        unset LC_ALL
+        amatista-actualizar revisar
+        printf '\nEnter para cerrar '
+        read -r _
+        ;;
+
     *)
-        echo "Uso: actualizaciones listar | instalar" >&2
+        echo "Uso: actualizaciones listar | instalar | revisar" >&2
         exit 1
         ;;
 esac

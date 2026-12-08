@@ -17,6 +17,7 @@ PanelEmergente {
     // Títulos y paquetes en una sola lista
     readonly property var filas: {
         let r = [];
+        if (s.amatista.length) r = r.concat([{ titulo: "Amatista", extra: "" }], s.amatista);
         if (s.arch.length) r = r.concat([{ titulo: "Arch", extra: s.arch.length + "" }], s.arch);
         if (s.aur.length) r = r.concat([{ titulo: "AUR", extra: s.aur.length + "" }], s.aur);
         return r;
@@ -28,7 +29,8 @@ PanelEmergente {
         wrapMode: Text.Wrap
         text: [panel.s.falta ? "Falta pacman-contrib: solo se comprueba el AUR" : "",
                panel.s.errorArch ? "No se pudo consultar los repositorios de Arch" : "",
-               panel.s.errorAur ? "No se pudo consultar el AUR" : ""].filter(t => t).join("\n")
+               panel.s.errorAur ? "No se pudo consultar el AUR" : "",
+               panel.s.errorAmatista ? "No se pudo consultar Amatista en GitHub" : ""].filter(t => t).join("\n")
         color: Tema.error
         font.family: Tema.fuenteBarra
         font.pixelSize: 12
@@ -40,6 +42,18 @@ PanelEmergente {
         color: Tema.tenue
         font.family: Tema.fuenteBarra
         font.pixelSize: 13
+    }
+
+    Text {
+        visible: panel.s.porRevisar > 0
+        width: parent.width
+        wrapMode: Text.Wrap
+        text: (panel.s.porRevisar === 1 ? "1 archivo de configuración que editaste tiene"
+                                         : panel.s.porRevisar + " archivos de configuración que editaste tienen")
+              + " versión nueva de Amatista (.nuevo)"
+        color: Tema.ambar
+        font.family: Tema.fuenteBarra
+        font.pixelSize: 12
     }
 
     ListView {
@@ -123,6 +137,15 @@ PanelEmergente {
                 texto: "Actualizar"
                 onClic: {
                     panel.s.instalar();
+                    panel.cerrar();
+                }
+            }
+            BotonTexto {
+                visible: panel.s.porRevisar > 0
+                icono: String.fromCodePoint(0xf1492)
+                texto: "Revisar"
+                onClic: {
+                    panel.s.revisar();
                     panel.cerrar();
                 }
             }

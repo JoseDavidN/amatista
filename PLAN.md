@@ -127,6 +127,23 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - ~~Oficina e impresoras~~ (descartado por decisión del usuario).
 - Comprimidos desde el navegador: se resuelve en Mitis.
 
+### Actualizaciones de Amatista
+
+- [x] **Copia local** del repo en `~/.local/share/amatista` (rama main); el instalador la deja lista.
+- [x] **`amatista-actualizar`**: trae los cambios, actualiza Arch y el AUR con los paquetes
+      nuevos de las listas, aplica la configuración y repite las etapas 04, 05 y 06 solo si
+      cambió lo suyo.
+- [x] **Configuración estilo .pacnew** (`lib/sincronizar.sh`): huella de cada archivo
+      instalado; lo que no tocaste se reemplaza, lo que editaste recibe un `.nuevo`.
+      `hyprpaper.conf`, `nvim-pack-lock.json` y `qt6ct.conf` se copian solo si faltan.
+- [x] **`amatista-actualizar revisar`**: comparar en Neovim, usar la versión nueva o conservar la tuya.
+- [x] **Migraciones** (`migraciones/`, ver su LEEME): se ejecutan una vez por equipo.
+- [x] **Barra**: Amatista aparece en el panel de actualizaciones junto a Arch y AUR;
+      aviso y botón "Revisar" si hay archivos `.nuevo`.
+- [ ] Verificar en el equipo: primera ejecución (adopta la configuración actual) y una
+      actualización real con un archivo editado.
+- [ ] Verificar en la máquina virtual: instalación limpia y actualización posterior.
+
 ### Barra completa
 
 - [x] 1. Bandeja del sistema (menús con el tema y submenús; solo si hay apps)

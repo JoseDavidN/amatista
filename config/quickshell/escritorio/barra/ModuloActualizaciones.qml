@@ -10,12 +10,13 @@ Pildora {
 
     readonly property var s: ServicioActualizaciones
 
-    visible: s.total > 0 || panel.abierto
+    visible: s.total > 0 || s.porRevisar > 0 || panel.abierto
     icono: String.fromCodePoint(0xf03d7)
     colorIcono: Tema.lima
-    texto: String(s.total)
+    texto: String(s.total || s.porRevisar)
     tooltip: s.comprobando ? "Comprobando…"
-           : [s.arch.length ? s.arch.length + " de Arch" : "", s.aur.length ? s.aur.length + " de AUR" : ""].filter(t => t).join(" · ")
+           : [s.amatista.length ? "Amatista" : "", s.arch.length ? s.arch.length + " de Arch" : "", s.aur.length ? s.aur.length + " de AUR" : "",
+              s.porRevisar ? s.porRevisar + " por revisar" : ""].filter(t => t).join(" · ")
 
     PanelActualizaciones {
         id: panel
