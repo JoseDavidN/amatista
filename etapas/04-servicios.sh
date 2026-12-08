@@ -4,6 +4,9 @@ set -euo pipefail
 sudo systemctl enable --now bluetooth.service
 sudo systemctl enable --now upower.service
 
+# Hora automática por red (systemd-timesyncd, ya viene con systemd)
+sudo timedatectl set-ntp true
+
 # Perfiles de energía (solo se instala en equipos con batería)
 if systemctl list-unit-files power-profiles-daemon.service >/dev/null 2>&1; then
   sudo systemctl enable --now power-profiles-daemon.service

@@ -120,8 +120,12 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] **Markdown**: vista previa en Neovim (render-markdown.nvim, `<leader>mp`).
 - [x] **EDITOR=nvim** en Hyprland y zsh; `~/.local/bin` en el PATH de Hyprland.
 - [ ] Verificar en el equipo (y en la máquina virtual para la instalación limpia).
-- [ ] Pendientes: portal de archivos (`xdg-desktop-portal-gtk`), sistemas de archivos de
-      USB, impresoras, oficina, fuentes, comprimidos desde el navegador, hora automática.
+- [x] Portal de archivos (`xdg-desktop-portal-gtk`).
+- [x] USB con FAT, exFAT y NTFS (`dosfstools`, `exfatprogs`, `ntfs-3g`).
+- [x] Hora automática (`timedatectl set-ntp true`).
+- [x] Fuentes: `ttf-liberation` (compatibles en medidas con las de Microsoft).
+- ~~Oficina e impresoras~~ (descartado por decisión del usuario).
+- Comprimidos desde el navegador: se resuelve en Mitis.
 
 ### Barra completa
 

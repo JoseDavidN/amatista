@@ -35,6 +35,9 @@ archlinux-wallpaper
 ttf-jetbrains-mono-nerd
 noto-fonts
 noto-fonts-emoji
+# Mismas medidas que Arial, Times New Roman y Courier New: páginas y
+# documentos no se descuadran
+ttf-liberation
 
 # Utilidades que usan tus atajos y Quickshell
 wl-clipboard
@@ -71,7 +74,7 @@ greetd
 
 # Gestor de archivos: Yazi en kitty, con vistas previas de imágenes, video,
 # PDF y SVG, búsqueda (fd, ripgrep) y comprimidos (7zip).
-# udiskie monta las memorias USB solo; gvfs da papelera y montajes a las apps GTK.
+# udiskie monta las memorias USB solo (FAT, exFAT y NTFS); gvfs da papelera y montajes a las apps GTK.
 yazi
 ffmpeg
 7zip
@@ -82,6 +85,9 @@ resvg
 imagemagick
 udiskie
 gvfs
+exfatprogs
+ntfs-3g
+dosfstools
 
 # Apps predeterminadas, livianas y con la paleta Amatista
 # Imágenes: lximage-qt (Qt, toma el tema de qt6ct) con WebP, TIFF, AVIF,
