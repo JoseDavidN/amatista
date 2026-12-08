@@ -21,11 +21,10 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 ## 2. Huecos para un tema completo
 
 - [x] **Apps predeterminadas** livianas, con la paleta, y asignadas por `xdg-mime`:
-  - [x] Imágenes: imv · Video y audio: mpv (controles con la paleta)
+  - [x] Imágenes: lximage-qt · Video y audio: mpv (controles con la paleta)
   - [x] PDF: zathura (Ctrl+R aplica los colores del tema al documento)
   - [x] Texto: Neovim dentro de kitty
   - [x] Verificar en el equipo tras instalar (`apps-livianas.sh`).
-- [x] **Indexador de GNOME** (`localsearch`, lo trae Nautilus) bloqueado.
 - [x] **Llavero**: `gnome-keyring` + PAM en greetd (`sistema/pam/`), sockets de
       usuario, agente SSH de gcr y git con libsecret.
   - [x] Verificar tras reiniciar sesión: greetd desbloquea el llavero, secret-tool y agente SSH funcionan.
@@ -103,7 +102,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] **Lanzador centrado**: apps fijadas (Ctrl+P o clic derecho), categorías en 3 columnas,
       búsqueda en apps y sesión, botones de sesión abajo. Sin fondos (tienen su selector, Super+W).
       Estado en `~/.local/state/amatista/lanzador.json`.
-- [ ] **Yazi en lugar de Nautilus**: tema Amatista, vistas previas en kitty, carpetas por
+- [x] **Yazi en lugar de Nautilus**: tema Amatista, vistas previas en kitty, carpetas por
       `xdg-mime`, USB con udiskie. Fuera Nautilus, file-roller, ffmpegthumbnailer y el
       bloqueo de `localsearch`.
   - [ ] Verificar en el equipo: vistas previas, abrir carpeta desde Captura y Fondos, USB.

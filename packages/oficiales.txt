@@ -3,6 +3,7 @@ hyprland
 hyprpaper
 hyprpolkitagent
 xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
 
 # Shell de escritorio (Quickshell) y Qt
 quickshell

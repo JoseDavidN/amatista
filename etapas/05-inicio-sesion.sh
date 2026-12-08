@@ -18,8 +18,10 @@ sudo install -Dm644 "$ORIGEN/greeter/Superficie.qml" "$DESTINO/greeter/Superfici
 
 # Misma paleta que el escritorio y el fondo del tema
 # (el usuario greeter no puede leer tu carpeta personal)
-sudo install -Dm644 "$REPO/config/quickshell/escritorio/Comun/Tema.qml" "$DESTINO/greeter/Comun/Tema.qml"
-sudo install -Dm644 "$REPO/config/quickshell/escritorio/Comun/qmldir"   "$DESTINO/greeter/Comun/qmldir"
+# Comun completo: su qmldir declara todos sus archivos (Tema, Esquina...)
+for archivo in "$REPO"/config/quickshell/escritorio/Comun/*; do
+  sudo install -Dm644 "$archivo" "$DESTINO/greeter/Comun/$(basename "$archivo")"
+done
 sudo install -Dm644 "$REPO/assets/amatista.png"                         "$DESTINO/greeter/fondo.png"
 
 # PAM: el llavero (gnome-keyring) se desbloquea con la contraseña del inicio
