@@ -20,8 +20,11 @@ sha256sums=('SKIP')
 package() {
   local iconos="$pkgdir/usr/share/icons" oscuro enlace destino
   install -d "$iconos"
-  # El script intenta actualizar la caché de iconos; eso lo hace pacman
-  "$srcdir/colloid/install.sh" -s default -t purple -d "$iconos" </dev/null
+  # El script crea la caché de iconos con gtk-update-icon-cache, que puede no
+  # estar al compilar (el CI): se le da uno que no hace nada, porque la caché
+  # la crea pacman al instalar
+  install -Dm755 /dev/stdin "$srcdir/sin-cache/gtk-update-icon-cache" <<<'#!/bin/sh'
+  PATH="$srcdir/sin-cache:$PATH" "$srcdir/colloid/install.sh" -s default -t purple -d "$iconos" </dev/null
   oscuro="$iconos/Colloid-Purple-Dark"
   while IFS= read -r enlace; do
     destino="$(readlink -f "$enlace")" || continue
