@@ -1,0 +1,28 @@
+# Clave pública del repo [amatista], como hacen las distros (archlinux-keyring):
+# pacman confía en los paquetes de Amatista sin pasos manuales. La primera vez
+# (antes de tener este paquete) el instalador agrega la clave a mano.
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+pkgname=amatista-keyring
+pkgver=$(amatista_version "$_raiz" paquetes/amatista-keyring)
+pkgrel=1
+pkgdesc="Clave con la que se firman los paquetes de Amatista"
+arch=(any)
+url="https://github.com/JoseDavidN/amatista"
+license=(unknown)
+depends=(pacman)
+install=amatista-keyring.install
+
+# Huella de la clave (paquetes/amatista-keyring/amatista.asc)
+_huella=8E4180E2AB676D3FB92F87E814C5DA047241BFD5
+
+package() {
+  local d="$pkgdir/usr/share/pacman/keyrings"
+  install -d "$d"
+  gpg --dearmor < "$startdir/amatista.asc" > "$d/amatista.gpg"
+  chmod 644 "$d/amatista.gpg"
+  printf '%s:4:\n' "$_huella" > "$d/amatista-trusted"
+  : > "$d/amatista-revoked"
+  chmod 644 "$d/amatista-trusted" "$d/amatista-revoked"
+}

@@ -18,9 +18,11 @@ hl.env("QTWEBENGINE_CHROMIUM_FLAGS", "--widevine-path=/usr/lib/chromium/Widevine
 
 -- Scripts propios (~/.local/bin) y Mitis: Hyprland arranca desde greetd y no
 -- lee el PATH de .zshrc, así que los atajos y Quickshell no los encontrarían
+-- (una sola vez: al recargar la configuración el PATH ya la trae)
 local home = os.getenv("HOME")
-if home then
-    hl.env("PATH", home .. "/.local/bin:" .. (os.getenv("PATH") or "/usr/local/bin:/usr/bin"))
+local path = os.getenv("PATH") or "/usr/local/bin:/usr/bin"
+if home and not path:find(home .. "/.local/bin", 1, true) then
+    hl.env("PATH", home .. "/.local/bin:" .. path)
 end
 
 -- Editor de texto para todo el sistema (git commit, sudoedit, Yazi...)

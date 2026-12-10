@@ -1,0 +1,20 @@
+# Metapaquete de Amatista: todo el sistema con una sola instalación
+# (pacman -S amatista). Sus dependencias son los paquetes de Amatista y las
+# listas packages/oficiales.txt y packages/aur.txt. Los controladores (video,
+# microcódigo, correcciones) no van aquí: los elige el instalador según el
+# equipo (lib/hardware.sh). Reemplaza a la etapa 02.
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+_lista() { grep -vhE '^\s*(#|$)' "$@"; }
+
+pkgname=amatista
+pkgver=$(amatista_version "$_raiz" packages paquetes/aur.txt paquetes/amatista)
+pkgrel=1
+pkgdesc="Amatista: escritorio sobre Arch Linux con Hyprland y Quickshell"
+arch=(any)
+url="https://github.com/JoseDavidN/amatista"
+license=(unknown)
+depends=(amatista-keyring amatista-escritorio amatista-sistema amatista-greeter amatista-arranque
+         amatista-cursor amatista-iconos mitis-bin
+         $(_lista "$_raiz/packages/oficiales.txt" "$_raiz/packages/aur.txt"))

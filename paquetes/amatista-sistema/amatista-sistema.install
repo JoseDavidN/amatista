@@ -1,0 +1,22 @@
+# Activa los servicios de Amatista y el llavero para git. Funciona dentro del
+# chroot de la ISO (no arranca nada: solo los deja activados)
+
+_servicios=(bluetooth.service upower.service systemd-timesyncd.service power-profiles-daemon.service)
+_usuario=(gnome-keyring-daemon.socket gcr-ssh-agent.socket)
+
+post_install() {
+  local s
+  for s in "${_servicios[@]}"; do
+    systemctl enable "$s" >/dev/null 2>&1 || true   # power-profiles-daemon solo con batería
+  done
+  systemctl --global enable "${_usuario[@]}" >/dev/null 2>&1 || true
+  # git guarda usuario y token en el llavero
+  git config --system credential.helper /usr/lib/git-core/git-credential-libsecret
+}
+
+pre_remove() {
+  systemctl --global disable "${_usuario[@]}" >/dev/null 2>&1 || true
+  if [[ $(git config --system credential.helper 2>/dev/null) == /usr/lib/git-core/git-credential-libsecret ]]; then
+    git config --system --unset credential.helper
+  fi
+}

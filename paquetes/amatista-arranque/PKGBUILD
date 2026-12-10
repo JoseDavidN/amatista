@@ -1,0 +1,26 @@
+# Tema de Amatista fuera del escritorio: GRUB, Plymouth y los colores de las
+# consolas de texto. Reemplaza a la etapa 06.
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+pkgname=amatista-arranque
+pkgver=$(amatista_version "$_raiz" sistema/grub sistema/plymouth sistema/consola paquetes/amatista-arranque)
+pkgrel=1
+pkgdesc="Tema de arranque de Amatista (GRUB, Plymouth y consola)"
+arch=(any)
+url="https://github.com/JoseDavidN/amatista"
+license=(unknown)
+depends=(plymouth kbd mkinitcpio)
+optdepends=('grub: tema del menú de arranque')
+backup=(etc/amatista/vtrgb)
+install=amatista-arranque.install
+
+package() {
+  install -d "$pkgdir/usr/share/grub/themes" "$pkgdir/usr/share/plymouth/themes/amatista"
+  cp -r --no-preserve=ownership "$_raiz/sistema/grub/amatista" "$pkgdir/usr/share/grub/themes/amatista"
+  chmod -R u=rwX,go=rX "$pkgdir/usr/share/grub/themes/amatista"
+  install -m644 "$_raiz"/sistema/plymouth/amatista/* "$pkgdir/usr/share/plymouth/themes/amatista/"
+  install -Dm644 "$_raiz/sistema/consola/vtrgb" "$pkgdir/etc/amatista/vtrgb"
+  install -Dm644 "$_raiz/sistema/consola/consola-amatista.service" \
+    "$pkgdir/usr/lib/systemd/system/consola-amatista.service"
+}

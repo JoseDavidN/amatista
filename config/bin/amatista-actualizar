@@ -12,13 +12,19 @@
 #                                   ERROR|amatista                    no se pudo consultar
 #   amatista-actualizar revisar     resuelve los .nuevo: tu archivo contra el de Amatista
 #
-# Copia local del repo: ~/.local/share/amatista (si falta, se descarga).
+# Con el paquete amatista-escritorio (repo [amatista]) Amatista llega con
+# pacman: actualizar es yay -Syu (o pacman -Syu) + amatista-configurar, y
+# "comprobar" solo cuenta los .nuevo (los paquetes los lista la barra como
+# los de Arch). Sin el paquete usa la copia local del repo:
+# ~/.local/share/amatista (si falta, se descarga).
 # ==========================================================
 set -uo pipefail
 
 COPIA="${AMATISTA_COPIA:-$HOME/.local/share/amatista}"
 URL="https://github.com/JoseDavidN/amatista.git"
 ESTADO="$HOME/.local/state/amatista"
+PAQUETES=0
+pacman -Qq amatista-escritorio >/dev/null 2>&1 && [[ -d /usr/share/amatista/config ]] && PAQUETES=1
 
 morado() { printf '\033[38;2;185;140;255m%s\033[0m\n' "$*"; }
 tenue()  { printf '\033[38;2;160;140;192m%s\033[0m\n' "$*"; }
@@ -40,7 +46,9 @@ avisar_barra() { qs -c escritorio ipc call actualizaciones comprobar >/dev/null 
 comprobar() {
   export LC_ALL=C
   local n=0 r
-  if [[ ! -d "$COPIA/.git" ]]; then
+  if ((PAQUETES)); then
+    :
+  elif [[ ! -d "$COPIA/.git" ]]; then
     echo "M|Amatista|sin copia local|descargar|1"
   elif ! timeout 60 git -C "$COPIA" fetch -q origin main 2>/dev/null; then
     echo "ERROR|amatista"
@@ -60,9 +68,9 @@ comprobar() {
 
 # ---------- revisar ----------
 revisar() {
-  export REPO="$COPIA"
+  if ((PAQUETES)); then export REPO=/usr/share/amatista; else export REPO="$COPIA"; fi
   # shellcheck source=/dev/null
-  source "$COPIA/lib/sincronizar.sh"
+  source "$REPO/lib/sincronizar.sh"
   local r opcion lista
   mapfile -t lista < <(pendientes_listar)
   if ((${#lista[@]} == 0)); then
@@ -129,7 +137,46 @@ traer_cambios() {
   exec env AMATISTA_REEJECUTADO=1 AMATISTA_VIEJO="$viejo" bash "$COPIA/config/bin/amatista-actualizar"
 }
 
+# Con paquetes: todo llega con pacman; la configuración la aplica amatista-configurar
+actualizar_paquetes() {
+  local fallos=0 drivers m
+  # shellcheck source=/dev/null
+  source /usr/share/amatista/lib/hardware.sh
+  paso "Paquetes"
+  # Controladores que necesita este equipo (por si Amatista agregó alguno)
+  mapfile -t drivers < <(hw_paquetes)
+  if command -v yay >/dev/null; then
+    yay -Syu --needed "${drivers[@]}" || { error "Los paquetes no se actualizaron."; fallos=$((fallos + 1)); }
+  else
+    sudo pacman -Syu --needed "${drivers[@]}" || { error "Los paquetes no se actualizaron."; fallos=$((fallos + 1)); }
+  fi
+
+  paso "Configuración"
+  amatista-configurar | grep -vE '^(copiado|actualizado):' || fallos=$((fallos + 1))
+
+  systemctl --user daemon-reload 2>/dev/null || true
+  [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && hyprctl reload >/dev/null 2>&1
+
+  echo
+  # shellcheck source=/dev/null
+  source /usr/share/amatista/lib/sincronizar.sh
+  mapfile -t m < <(pendientes_listar)
+  if ((${#m[@]})); then
+    morado "Archivos que editaste y Amatista cambió (la versión nueva quedó como .nuevo):"
+    printf '  %s\n' "${m[@]/#$HOME/\~}"
+    tenue "Revísalos con: amatista-actualizar revisar"
+  fi
+  if ((fallos)); then
+    error "Actualización terminada con $fallos problema(s)."
+  else
+    morado "Amatista está al día ($(</usr/share/amatista/version))."
+  fi
+  avisar_barra
+  ((fallos == 0))
+}
+
 actualizar() {
+  ((PAQUETES)) && { actualizar_paquetes; return; }
   [[ -n ${AMATISTA_REEJECUTADO:-} ]] || traer_cambios
 
   export REPO="$COPIA"

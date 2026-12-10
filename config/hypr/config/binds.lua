@@ -31,7 +31,7 @@ hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(qs .. "portapapeles alternar"
 hl.bind(mainMod .. " + A",         hl.dsp.exec_cmd(qs .. "ayuda alternar"),        { description = "Escritorio: Ver atajos de teclado" })
 
 -- ---------- Sistema ----------
-hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("~/.local/bin/bloquear"),       { description = "Sistema: Bloquear pantalla" })
+hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("amatista-bloquear"),       { description = "Sistema: Bloquear pantalla" })
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(qs .. "inactividad alternar"),  { description = "Sistema: Modo café (no bloquear la pantalla)" })
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"),
     { description = "Sistema: Cerrar sesión de Hyprland" })
@@ -87,16 +87,16 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(qs .. "osd brillo bajar"), { lo
 
 -- ---------- Capturas de pantalla ----------
 -- Se guardan en ~/Imágenes/Capturas y se copian al portapapeles
-hl.bind("Print",         hl.dsp.exec_cmd("~/.local/bin/captura area"),     { description = "Capturas: Capturar un área" })
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/captura pantalla"), { description = "Capturas: Capturar la pantalla" })
-hl.bind("ALT + Print",   hl.dsp.exec_cmd("~/.local/bin/captura ventana"),  { description = "Capturas: Capturar la ventana" })
+hl.bind("Print",         hl.dsp.exec_cmd("amatista-captura area"),     { description = "Capturas: Capturar un área" })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("amatista-captura pantalla"), { description = "Capturas: Capturar la pantalla" })
+hl.bind("ALT + Print",   hl.dsp.exec_cmd("amatista-captura ventana"),  { description = "Capturas: Capturar la ventana" })
 
 -- ---------- Color ----------
-hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd("~/.local/bin/color"), { description = "Herramientas: Tomar un color de la pantalla" })
+hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd("amatista-color"), { description = "Herramientas: Tomar un color de la pantalla" })
 
 -- ---------- Grabación de pantalla ----------
-hl.bind(mainMod .. " + ALT + R",         hl.dsp.exec_cmd("~/.local/bin/grabar alternar pantalla"), { description = "Herramientas: Grabar la pantalla (iniciar / detener)" })
-hl.bind(mainMod .. " + ALT + SHIFT + R", hl.dsp.exec_cmd("~/.local/bin/grabar alternar area"),     { description = "Herramientas: Grabar un área (iniciar / detener)" })
+hl.bind(mainMod .. " + ALT + R",         hl.dsp.exec_cmd("amatista-grabar alternar pantalla"), { description = "Herramientas: Grabar la pantalla (iniciar / detener)" })
+hl.bind(mainMod .. " + ALT + SHIFT + R", hl.dsp.exec_cmd("amatista-grabar alternar area"),     { description = "Herramientas: Grabar un área (iniciar / detener)" })
 
 -- ---------- Luz nocturna ----------
 hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("qs -c escritorio ipc call luznocturna alternar"), { description = "Herramientas: Luz nocturna" })

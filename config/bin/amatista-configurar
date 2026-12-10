@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# ==========================================================
+# Aplica la configuración de Amatista a tu usuario
+#
+#   amatista-configurar               primera vez (sin huellas): copia todo;
+#                                     después: actualiza estilo .pacnew
+#                                     (lib/sincronizar.sh) y corre las migraciones
+#   amatista-configurar --si-cambio   solo si Amatista cambió desde la última
+#                                     vez (lo llama el inicio de sesión)
+#
+# No necesita sesión gráfica ni D-Bus: la ISO lo ejecuta como el usuario
+# nuevo dentro del chroot. Toma la configuración de /usr/share/amatista
+# (paquete amatista-escritorio) o, sin el paquete, de la copia local del
+# repo (~/.local/share/amatista). AMATISTA_FUENTE elige otra carpeta.
+# ==========================================================
+set -euo pipefail
+
+if [[ -n ${AMATISTA_FUENTE:-} ]]; then
+  REPO=$AMATISTA_FUENTE
+elif [[ -d /usr/share/amatista/config ]]; then
+  REPO=/usr/share/amatista
+else
+  REPO=$HOME/.local/share/amatista
+fi
+export REPO
+if [[ ! -d $REPO/config ]]; then
+  echo "No se encontró la configuración de Amatista en $REPO." >&2
+  exit 1
+fi
+
+# shellcheck source=/dev/null
+source "$REPO/lib/hardware.sh"
+# shellcheck source=/dev/null
+source "$REPO/lib/sincronizar.sh"
+# shellcheck source=/dev/null
+source "$REPO/lib/actualizacion.sh"
+
+# Versión de la configuración: la del paquete o el commit de la copia
+if [[ -f $REPO/version ]]; then
+  version=$(<"$REPO/version")
+else
+  version=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo desconocida)
+fi
+APLICADA="$ESTADO_AMATISTA/version-aplicada"
+if [[ ${1:-} == --si-cambio && -f $APLICADA && $(<"$APLICADA") == "$version" ]]; then
+  exit 0
+fi
+
+# Carpetas de usuario con su nombre en el idioma del sistema (Imágenes,
+# Descargas...), antes de copiar: hyprpaper.conf apunta a los fondos
+command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
+FONDOS="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/wallpaper"
+export FONDOS
+
+primera=0
+[[ -s $HUELLAS ]] || primera=1
+if ((primera)); then
+  sincronizar_configuracion instalar
+else
+  sincronizar_configuracion actualizar
+fi
+
+# Fondos: los de Amatista y los de Hyprland y Arch. Se copian sin pisar
+# (los lee el selector, Super + W)
+mkdir -p "$FONDOS"
+for f in "$REPO"/assets/amatista*.png; do
+  [[ -f $f ]] && cp -n "$f" "$FONDOS/"
+done
+for f in /usr/share/hypr/wall*.png; do
+  [[ -f $f ]] && cp -n "$f" "$FONDOS/hyprland-$(basename "$f" .png | sed 's/^wall//').png"
+done
+find /usr/share/backgrounds/archlinux -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' \) \
+  -exec cp -n -t "$FONDOS" {} + 2>/dev/null || true
+
+# Cursor para las apps que no leen XCURSOR_THEME ni gsettings (X11/XWayland)
+if [[ ! -e $HOME/.icons/default/index.theme ]]; then
+  mkdir -p "$HOME/.icons/default"
+  printf '[Icon Theme]\nInherits=Amatista\n' > "$HOME/.icons/default/index.theme"
+fi
+
+# Una configuración nueva ya incluye lo que hacen las migraciones
+if ((primera)); then
+  migraciones_marcar_todas
+else
+  migraciones_ejecutar
+fi
+
+mkdir -p "$ESTADO_AMATISTA"
+printf '%s\n' "$version" > "$APLICADA"

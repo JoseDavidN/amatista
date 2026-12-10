@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instala (o reinstala) Mitis, el navegador de Amatista, como AppImage.
 #
-#   instalar-mitis
+#   amatista-instalar-mitis
 #
 # Descarga la última versión del servidor de Mitis, comprueba su SHA-256 y la
 # deja en ~/.local/share/mitis/Mitis.AppImage. Esa carpeta es del usuario, así

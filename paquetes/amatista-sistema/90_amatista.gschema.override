@@ -1,0 +1,9 @@
+# Valores por defecto de Amatista para GTK (los compila el gancho de glib).
+# Lo que cambies con gsettings o en una app tiene prioridad.
+# Tema adw-gtk3-dark: sin él gtk.css (paleta Amatista) no se aplica en GTK3
+[org.gnome.desktop.interface]
+gtk-theme='adw-gtk3-dark'
+color-scheme='prefer-dark'
+icon-theme='Colloid-Purple-Dark'
+cursor-theme='Amatista'
+cursor-size=24

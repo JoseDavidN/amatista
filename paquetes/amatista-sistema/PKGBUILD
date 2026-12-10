@@ -1,0 +1,27 @@
+# Valores por defecto del sistema: tema GTK, apps predeterminadas, servicios
+# y git con el llavero. Reemplaza a gsettings y xdg-mime por usuario
+# (etapa 03) y a los servicios de la etapa 04.
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+pkgname=amatista-sistema
+pkgver=$(amatista_version "$_raiz" sistema/mimeapps.list paquetes/amatista-sistema)
+pkgrel=1
+pkgdesc="Valores por defecto del sistema para Amatista"
+arch=(any)
+url="https://github.com/JoseDavidN/amatista"
+license=(unknown)
+depends=(glib2 git libsecret gnome-keyring gcr-4 bluez upower adw-gtk-theme)
+install=amatista-sistema.install
+
+package() {
+  install -Dm644 "$startdir/90_amatista.gschema.override" \
+    "$pkgdir/usr/share/glib-2.0/schemas/90_amatista.gschema.override"
+  # Archivo de apps predeterminadas del escritorio Hyprland (XDG_CURRENT_DESKTOP)
+  install -Dm644 "$_raiz/sistema/mimeapps.list" \
+    "$pkgdir/usr/share/applications/hyprland-mimeapps.list"
+  install -Dm644 "$startdir/90-amatista.preset" \
+    "$pkgdir/usr/lib/systemd/system-preset/90-amatista.preset"
+  install -Dm644 "$startdir/90-amatista-usuario.preset" \
+    "$pkgdir/usr/lib/systemd/user-preset/90-amatista.preset"
+}

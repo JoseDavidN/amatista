@@ -1,10 +1,10 @@
 #!/bin/sh
 # Grabación de pantalla (atajos en binds.lua, indicador en la barra)
 #
-#   grabar iniciar [pantalla|area]   empezar a grabar (por defecto, pantalla)
-#   grabar detener                   terminar y guardar
-#   grabar alternar [pantalla|area]  iniciar o detener según el estado
-#   grabar estado                    "grabando <segundos> <archivo>" o "detenido"
+#   amatista-grabar iniciar [pantalla|area]   empezar a grabar (por defecto, pantalla)
+#   amatista-grabar detener                   terminar y guardar
+#   amatista-grabar alternar [pantalla|area]  iniciar o detener según el estado
+#   amatista-grabar estado                    "grabando <segundos> <archivo>" o "detenido"
 #
 # Usa gpu-screen-recorder (codifica por hardware con VA-API); si no está
 # instalado, recurre a wf-recorder (sin audio).
@@ -111,7 +111,7 @@ estado() {
 }
 
 uso() {
-    echo "Uso: grabar iniciar [pantalla|area] | detener | alternar [pantalla|area] | estado" >&2
+    echo "Uso: amatista-grabar iniciar [pantalla|area] | detener | alternar [pantalla|area] | estado" >&2
 }
 
 case "$1" in

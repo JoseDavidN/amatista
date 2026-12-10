@@ -1,0 +1,53 @@
+# Tema de arranque: /etc/default/grub (de grub) y /etc/mkinitcpio.conf (de
+# mkinitcpio) no pueden ser de este paquete, así que se ajustan con sed, como
+# hacía la etapa 06. La ISO los escribe completos.
+
+_grub() {
+  local g=/etc/default/grub opcion
+  [[ -f $g ]] || return 0
+  sed -i -E '/^#?GRUB_THEME=/d; /^#?GRUB_GFXMODE=/d' "$g"
+  echo 'GRUB_THEME="/usr/share/grub/themes/amatista/theme.txt"' >> "$g"
+  echo 'GRUB_GFXMODE=1920x1080,auto' >> "$g"
+  grep -q '^GRUB_GFXPAYLOAD_LINUX=' "$g" || echo 'GRUB_GFXPAYLOAD_LINUX=keep' >> "$g"
+  # Plymouth solo se muestra con "quiet splash" en la línea del kernel
+  for opcion in quiet splash; do
+    if ! grep -qE "^GRUB_CMDLINE_LINUX_DEFAULT=\"([^\"]* )?$opcion( [^\"]*)?\"" "$g"; then
+      sed -i -E "s/^GRUB_CMDLINE_LINUX_DEFAULT=\"([^\"]*)\"/GRUB_CMDLINE_LINUX_DEFAULT=\"\\1 $opcion\"/" "$g"
+    fi
+  done
+  if [[ -d /boot/grub ]]; then
+    grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || echo "aviso: falló grub-mkconfig"
+  fi
+}
+
+_plymouth() {
+  local m=/etc/mkinitcpio.conf
+  if [[ -f $m ]] && ! grep -qE '^HOOKS=\(.*\bplymouth\b' "$m"; then
+    sed -i -E '/^HOOKS=/ s/\b(systemd|udev)\b/& plymouth/' "$m"
+  fi
+  plymouth-set-default-theme amatista
+}
+
+_initramfs() {
+  # Sin kernel (por ejemplo, al armar la ISO) no hay nada que regenerar
+  compgen -G '/usr/lib/modules/*/vmlinuz' >/dev/null || return 0
+  mkinitcpio -P >/dev/null 2>&1 || echo "aviso: falló mkinitcpio -P"
+}
+
+post_install() {
+  _grub
+  _plymouth
+  _initramfs
+  systemctl enable consola-amatista.service >/dev/null 2>&1 || true
+}
+
+# El tema de Plymouth va dentro de la imagen de arranque: se regenera
+post_upgrade() {
+  _plymouth
+  _initramfs
+}
+
+post_remove() {
+  [[ -f /etc/default/grub ]] && sed -i -E '/^GRUB_THEME="\/usr\/share\/grub\/themes\/amatista\//d' /etc/default/grub
+  echo "Amatista quitó su tema de arranque: ejecuta grub-mkconfig -o /boot/grub/grub.cfg y elige otro tema de Plymouth."
+}

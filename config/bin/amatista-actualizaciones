@@ -1,12 +1,12 @@
 #!/bin/sh
 # Actualizaciones pendientes, para la barra.
 #
-#   actualizaciones listar    R|paquete|actual|nueva  (Arch)   A|...  (AUR)
+#   amatista-actualizaciones listar    R|paquete|actual|nueva  (Arch)   A|...  (AUR)
 #                             M|Amatista|actual|nueva|cambios  N|archivos por revisar
 #                             FALTA  si no está pacman-contrib
 #                             ERROR|arch, ERROR|aur o ERROR|amatista  si no se pudo consultar
-#   actualizaciones instalar  actualiza todo: Amatista, Arch y AUR (abrir dentro de una terminal)
-#   actualizaciones revisar   archivos de configuración .nuevo (abrir dentro de una terminal)
+#   amatista-actualizaciones instalar  actualiza todo: Amatista, Arch y AUR (abrir dentro de una terminal)
+#   amatista-actualizaciones revisar   archivos de configuración .nuevo (abrir dentro de una terminal)
 export LC_ALL=C
 
 campos() { sed -n "s/^\([^ ]*\) \([^ ]*\) -> \([^ ]*\).*/$1|\1|\2|\3/p"; }
@@ -57,7 +57,7 @@ case "$1" in
         ;;
 
     *)
-        echo "Uso: actualizaciones listar | instalar | revisar" >&2
+        echo "Uso: amatista-actualizaciones listar | instalar | revisar" >&2
         exit 1
         ;;
 esac

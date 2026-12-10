@@ -4,7 +4,7 @@ After=pipewire-pulse.service wireplumber.service
 Wants=pipewire-pulse.service
 
 [Service]
-ExecStart=%h/.local/bin/audio-automatico
+ExecStart=%h/.local/bin/amatista-audio-automatico
 Restart=on-failure
 RestartSec=3
 

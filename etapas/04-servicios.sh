@@ -23,7 +23,7 @@ done
 
 # Servicios de usuario
 systemctl --user daemon-reload
-systemctl --user enable audio-automatico.service
+systemctl --user enable amatista-audio-automatico.service
 
 # Llavero de contraseñas y agente SSH que lo usa
 systemctl --user enable gnome-keyring-daemon.socket gcr-ssh-agent.socket

@@ -100,7 +100,7 @@ zathura
 zathura-pdf-mupdf
 
 # Mitis (navegador predeterminado) se instala como AppImage desde su servidor
-# (script instalar-mitis) y se actualiza solo. fuse2 monta el AppImage.
+# (script amatista-instalar-mitis) y se actualiza solo. fuse2 monta el AppImage.
 fuse2
 
 # Llavero de contraseñas (wifi, git, navegadores, claves SSH)

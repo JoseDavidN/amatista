@@ -1,7 +1,8 @@
 hl.on("hyprland.start", function ()
     -- Escritorio (barra, notificaciones, bloqueo). El inicio de sesión
-    -- lo hace greetd antes de llegar aquí
-    hl.exec_cmd("qs -c escritorio")
+    -- lo hace greetd antes de llegar aquí. Con ~/.local/bin en el PATH: sin
+    -- esto Quickshell no hereda el de env.lua y no encuentra los scripts
+    hl.exec_cmd("env PATH=\"$HOME/.local/bin:$PATH\" qs -c escritorio")
 
     -- Agente de polkit: muestra la ventana de contraseña
     -- cuando una aplicación pide permisos de administrador

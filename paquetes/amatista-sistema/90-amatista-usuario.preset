@@ -1,0 +1,7 @@
+# Servicios de usuario de Amatista (systemctl --global preset-all los aplica;
+# el .install los activa al instalar)
+# Llavero de contraseñas y agente SSH que lo usa
+enable gnome-keyring-daemon.socket
+enable gcr-ssh-agent.socket
+# Salida de audio automática al conectar auriculares (amatista-escritorio)
+enable amatista-audio-automatico.service

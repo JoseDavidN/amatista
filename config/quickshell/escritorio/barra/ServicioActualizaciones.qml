@@ -1,5 +1,5 @@
 // ==========================================================
-// Actualizaciones pendientes de Amatista, Arch y AUR (script "actualizaciones")
+// Actualizaciones pendientes de Amatista, Arch y AUR (script "amatista-actualizaciones")
 // Comprueba un minuto después de iniciar y luego cada hora.
 //
 //   qs -c escritorio ipc call actualizaciones comprobar
@@ -13,7 +13,7 @@ import Quickshell.Io
 Singleton {
     id: servicio
 
-    readonly property string script: Quickshell.env("HOME") + "/.local/bin/actualizaciones"
+    readonly property string script: "amatista-actualizaciones"
 
     property var amatista: []      // [{ nombre, actual, nueva }] (versión nueva del tema)
     property var arch: []          // [{ nombre, actual, nueva }]

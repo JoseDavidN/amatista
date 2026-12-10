@@ -1,0 +1,56 @@
+# Llavero de contraseñas (gnome-keyring) con el inicio de sesión: greetd no
+# permite elegir otro servicio PAM, así que se agregan las líneas a
+# /etc/pam.d/greetd (de greetd) y /etc/pam.d/passwd (de shadow), marcadas con
+# "# amatista" para quitarlas al desinstalar. Si ya están, no se tocan.
+
+_marca='# amatista: llavero'
+
+# _pam_agregar <archivo> <línea después de la cual va> <línea nueva>
+_pam_agregar() {
+  local archivo=$1 ancla=$2 linea=$3
+  [[ -f $archivo ]] || return 0
+  # Ya está (aunque con otros espacios): no se toca
+  grep -qE "^${linea%% *}[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so" "$archivo" && return 0
+  awk -v ancla="$ancla" -v marca="$_marca" -v linea="$linea" '
+    { print }
+    !hecho && $0 ~ ancla { print marca; print linea; hecho = 1 }
+    END { if (!hecho) { print marca; print linea } }
+  ' "$archivo" > "$archivo.amatista" && cat "$archivo.amatista" > "$archivo"
+  rm -f "$archivo.amatista"
+}
+
+_pam_quitar() {
+  local archivo=$1
+  [[ -f $archivo ]] || return 0
+  grep -qF "$_marca" "$archivo" || return 0
+  awk -v marca="$_marca" '$0 == marca { getline; next } { print }' "$archivo" > "$archivo.amatista" \
+    && cat "$archivo.amatista" > "$archivo"
+  rm -f "$archivo.amatista"
+}
+
+_pam() {
+  # Guarda la contraseña ya comprobada (va después del include: solo si fue correcta)
+  _pam_agregar /etc/pam.d/greetd '^auth[[:space:]]+include' \
+    'auth       optional     pam_gnome_keyring.so'
+  # Desbloquea el llavero "login" al abrir la sesión (después de pam_systemd)
+  _pam_agregar /etc/pam.d/greetd '^session[[:space:]]+include' \
+    'session    optional     pam_gnome_keyring.so auto_start'
+  # Al cambiar la contraseña con passwd también cambia la del llavero
+  _pam_agregar /etc/pam.d/passwd '^password[[:space:]]+include' \
+    'password  optional  pam_gnome_keyring.so'
+}
+
+post_install() {
+  _pam
+  rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf
+  systemctl enable greetd.service >/dev/null 2>&1 || true
+}
+
+post_upgrade() {
+  _pam
+}
+
+pre_remove() {
+  _pam_quitar /etc/pam.d/greetd
+  _pam_quitar /etc/pam.d/passwd
+}

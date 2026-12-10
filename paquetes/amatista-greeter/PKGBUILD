@@ -1,0 +1,37 @@
+# Pantalla de inicio de sesión: greetd con su configuración propia
+# (--config amatista.toml), el greeter de Quickshell con la paleta y el fondo
+# de Amatista, y el llavero con el inicio de sesión. Reemplaza a la etapa 05.
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+pkgname=amatista-greeter
+pkgver=$(amatista_version "$_raiz" sistema/greetd sistema/pam/greetd-greeter \
+  config/quickshell/escritorio/Comun assets/amatista.png paquetes/amatista-greeter)
+pkgrel=1
+pkgdesc="Pantalla de inicio de sesión de Amatista (greetd y Quickshell)"
+arch=(any)
+url="https://github.com/JoseDavidN/amatista"
+license=(unknown)
+depends=(greetd hyprland quickshell gnome-keyring)
+backup=(etc/greetd/amatista.toml)
+install=amatista-greeter.install
+
+package() {
+  local o="$_raiz/sistema/greetd" d="$pkgdir/etc/greetd" f
+  install -Dm644 "$o/config.toml"        "$d/amatista.toml"
+  install -Dm644 "$o/hyprland.lua"       "$d/hyprland.lua"
+  install -Dm755 "$o/iniciar-greeter.sh" "$d/iniciar-greeter.sh"
+  install -Dm755 "$o/sesion-greeter.sh"  "$d/sesion-greeter.sh"
+  install -Dm755 "$o/iniciar-sesion.sh"  "$d/iniciar-sesion.sh"
+  install -Dm644 "$o/greeter/shell.qml"      "$d/greeter/shell.qml"
+  install -Dm644 "$o/greeter/Superficie.qml" "$d/greeter/Superficie.qml"
+  # Misma paleta que el escritorio (Comun completo: su qmldir declara todos sus archivos)
+  for f in "$_raiz"/config/quickshell/escritorio/Comun/*; do
+    install -Dm644 "$f" "$d/greeter/Comun/${f##*/}"
+  done
+  install -Dm644 "$_raiz/assets/amatista.png" "$d/greeter/fondo.png"
+  # PAM del usuario "greeter" (sin llavero)
+  install -Dm644 "$_raiz/sistema/pam/greetd-greeter" "$pkgdir/etc/pam.d/greetd-greeter"
+  install -Dm644 "$startdir/greetd-amatista.conf" \
+    "$pkgdir/usr/lib/systemd/system/greetd.service.d/amatista.conf"
+}

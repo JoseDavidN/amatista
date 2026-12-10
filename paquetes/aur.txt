@@ -1,0 +1,5 @@
+# Paquetes del AUR que Amatista necesita: el repo [amatista] los recompila
+# (sus PKGBUILD se toman del AUR) para que la ISO y las instalaciones no
+# dependan del AUR
+chromium-widevine
+yay-bin

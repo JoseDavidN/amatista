@@ -1,0 +1,10 @@
+# Agrega la clave de Amatista al llavero de pacman (y la quita si se revoca)
+post_upgrade() {
+  if usr/bin/pacman-key -l >/dev/null 2>&1; then
+    usr/bin/pacman-key --populate amatista
+  fi
+}
+
+post_install() {
+  post_upgrade
+}

@@ -1,0 +1,17 @@
+# Cursor Amatista: Bibata Modern recoloreado (herramientas/construir-cursor.py)
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+pkgname=amatista-cursor
+pkgver=$(amatista_version "$_raiz" assets/cursor paquetes/amatista-cursor)
+pkgrel=1
+pkgdesc="Cursor de Amatista (Bibata Modern en lila)"
+arch=(any)
+url="https://github.com/JoseDavidN/amatista"
+license=(GPL-3.0-only)
+
+package() {
+  install -d "$pkgdir/usr/share/icons"
+  cp -r --no-preserve=ownership "$_raiz/assets/cursor/Amatista" "$pkgdir/usr/share/icons/Amatista"
+  chmod -R u=rwX,go=rX "$pkgdir/usr/share/icons/Amatista"
+}

@@ -1,9 +1,9 @@
 #!/bin/sh
 # Fondos de pantalla (lo usa el selector de Quickshell, Super + W)
 #
-#   fondos listar              carpeta --- imágenes --- fondo escritorio --- fondo bloqueo
-#   fondos escritorio <ruta>   aplica el fondo al instante y lo guarda en hyprpaper.conf
-#   fondos bloqueo <ruta>      fondo de la pantalla de bloqueo
+#   amatista-fondos listar              carpeta --- imágenes --- fondo escritorio --- fondo bloqueo
+#   amatista-fondos escritorio <ruta>   aplica el fondo al instante y lo guarda en hyprpaper.conf
+#   amatista-fondos bloqueo <ruta>      fondo de la pantalla de bloqueo
 
 CARPETA="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/wallpaper"
 ESTADO="$HOME/.local/state/quickshell"
@@ -57,7 +57,7 @@ EOF
         ;;
 
     *)
-        echo "Uso: fondos listar | escritorio <ruta> | bloqueo <ruta>" >&2
+        echo "Uso: amatista-fondos listar | escritorio <ruta> | bloqueo <ruta>" >&2
         exit 1
         ;;
 esac

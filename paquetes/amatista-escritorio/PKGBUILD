@@ -1,0 +1,53 @@
+# El escritorio de Amatista: la plantilla de configuración del usuario en
+# /usr/share/amatista (lo que amatista-configurar copia a ~/.config), los
+# scripts amatista-* en /usr/bin, las migraciones, los fondos y las apps de
+# Neovim y Yazi en kitty. Reemplaza a la etapa 03.
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+pkgname=amatista-escritorio
+pkgver=$(amatista_version "$_raiz" config lib/hardware.sh lib/sincronizar.sh lib/actualizacion.sh \
+  migraciones sistema/hardware assets/amatista.png assets/amatista-geoda.png \
+  assets/amatista-valle.png assets/amatista-facetas.png paquetes/amatista-escritorio)
+pkgrel=1
+pkgdesc="Escritorio de Amatista: configuración, scripts y fondos"
+arch=(any)
+url="https://github.com/JoseDavidN/amatista"
+license=(unknown)
+depends=(bash git xdg-user-dirs hyprland quickshell kitty yazi neovim)
+install=amatista-escritorio.install
+
+package() {
+  local d="$pkgdir/usr/share/amatista" f
+  install -d "$d" "$d/lib" "$d/sistema"
+
+  # Plantilla de la configuración del usuario. Los scripts, los servicios y
+  # las apps de Neovim y Yazi van al sistema (abajo), no a cada usuario
+  cp -r --no-preserve=ownership "$_raiz/config" "$d/config"
+  rm -rf "$d/config/bin" "$d/config/systemd" "$d"/config/applications/amatista-*.desktop
+  cp -r --no-preserve=ownership "$_raiz/migraciones" "$d/migraciones"
+  # Correcciones de hardware (la parte de usuario la aplica amatista-configurar;
+  # la de sistema, el instalador)
+  cp -r --no-preserve=ownership "$_raiz/sistema/hardware" "$d/sistema/hardware"
+  install -m644 "$_raiz"/lib/{hardware,sincronizar,actualizacion}.sh "$d/lib/"
+  chmod -R u=rwX,go=rX "$d"
+  printf '%s-%s\n' "$pkgver" "$pkgrel" > "$d/version"
+
+  # Fondos (amatista-configurar los copia a ~/Imágenes/wallpaper)
+  install -Dm644 -t "$pkgdir/usr/share/backgrounds/amatista" "$_raiz"/assets/amatista*.png
+  ln -s ../backgrounds/amatista "$d/assets"
+
+  # Scripts (Mitis va en su propio paquete, mitis-bin)
+  for f in "$_raiz"/config/bin/amatista-*; do
+    [[ ${f##*/} == amatista-instalar-mitis ]] && continue
+    install -Dm755 "$f" "$pkgdir/usr/bin/${f##*/}"
+  done
+
+  # Servicios de usuario, con los scripts en /usr/bin
+  for f in "$_raiz"/config/systemd/user/*; do
+    sed 's|%h/\.local/bin/|/usr/bin/|g' "$f" | install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user/${f##*/}"
+  done
+
+  # Neovim y Yazi dentro de kitty
+  install -Dm644 -t "$pkgdir/usr/share/applications" "$_raiz"/config/applications/amatista-*.desktop
+}

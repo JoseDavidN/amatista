@@ -3,7 +3,7 @@
 // - Carrusel de una fila en la parte inferior de la pantalla
 // - Pestana "Escritorio": aplica el fondo al instante (hyprpaper)
 // - Pestana "Bloqueo": elige el fondo de la pantalla de bloqueo
-// - Las imagenes se leen de ~/Imágenes/wallpaper (script ~/.local/bin/fondos)
+// - Las imagenes se leen de ~/Imágenes/wallpaper (script amatista-fondos)
 //
 // Teclas: flechas para moverse, Enter aplicar, Tab cambiar de
 // pestana, Inicio/Fin para ir al extremo, Escape cerrar.
@@ -23,7 +23,7 @@ Scope {
     id: selector
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string script: home + "/.local/bin/fondos"
+    readonly property string script: "amatista-fondos"
     readonly property int anchoMiniatura: 256
     readonly property int altoMiniatura: 144
 
@@ -282,7 +282,7 @@ Scope {
                             texto: "Probar bloqueo"
                             onClic: {
                                 selector.cerrar();
-                                Quickshell.execDetached([selector.home + "/.local/bin/bloquear"]);
+                                Quickshell.execDetached(["amatista-bloquear"]);
                             }
                         }
 

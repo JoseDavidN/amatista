@@ -2,7 +2,7 @@
 // Pantalla de bloqueo integrada en el escritorio (usa Tema.qml)
 //
 //   qs -c escritorio ipc call bloqueo bloquear
-//   (o el script ~/.local/bin/bloquear, que tiene respaldo)
+//   (o el script amatista-bloquear, que tiene respaldo)
 // ==========================================================
 import QtQuick
 import Quickshell

@@ -20,40 +20,14 @@ export FONDOS
 sincronizar_configuracion instalar
 
 
-# Apps predeterminadas: cada una se asigna a los tipos de archivo que
-# declara en su .desktop (xdg-mime acepta un solo tipo por llamada). Si dos
-# apps declaran el mismo tipo, gana la última: zathura también abre imágenes,
-# por eso va antes que lximage-qt.
-predeterminada() {
-  local archivo tipo
-  archivo="$HOME/.local/share/applications/$1"
-  [[ -f "$archivo" ]] || archivo="/usr/share/applications/$1"
-  [[ -f "$archivo" ]] || { echo "falta $1"; return 0; }
-  for tipo in $(sed -n 's/^MimeType=//p' "$archivo" | tr ';' ' '); do
-    xdg-mime default "$1" "$tipo"
+# Apps predeterminadas: las de sistema/mimeapps.list (las mismas que instala
+# el paquete amatista-sistema; se regenera con herramientas/construir-mimeapps.sh).
+# Neovim y Yazi se abren dentro de kitty (config/applications/amatista-*.desktop).
+# Mitis se asigna al instalarlo.
+grep -E '^[^#[].*=' "$REPO/sistema/mimeapps.list" | grep -v '=mitis\.desktop;' |
+  while IFS='=' read -r tipo app; do
+    xdg-mime default "${app%;}" "$tipo"
   done
-}
-# Neovim se abre dentro de kitty (el .desktop original pide "una terminal")
-mkdir -p "$HOME/.local/share/applications"
-sed -e 's/^Exec=nvim/Exec=kitty -e nvim/' -e 's/^Terminal=true/Terminal=false/' \
-  /usr/share/applications/nvim.desktop > "$HOME/.local/share/applications/nvim.desktop"
-
-predeterminada org.pwmt.zathura-pdf-mupdf.desktop  # PDF
-predeterminada lximage-qt.desktop                  # imágenes (con las demás de la carpeta)
-predeterminada mpv.desktop                         # video y audio
-predeterminada nvim.desktop                        # texto y scripts
-# Formatos que lximage-qt abre (con kimageformats) pero no declara: fotos
-# de celular (HEIC, AVIF) y JPEG XL
-for tipo in image/avif image/heic image/heif image/jxl; do
-  xdg-mime default lximage-qt.desktop "$tipo"
-done
-# Markdown en Neovim, con vista previa (render-markdown.nvim)
-for tipo in text/markdown text/x-markdown; do
-  xdg-mime default nvim.desktop "$tipo"
-done
-
-# Carpetas: se abren con Yazi dentro de kitty (config/applications/yazi.desktop)
-xdg-mime default yazi.desktop inode/directory
 
 # Mitis, el navegador predeterminado (AppImage que se actualiza solo).
 # Si ya está instalado no se descarga otra vez: se actualiza desde Mitis.
@@ -61,8 +35,8 @@ if [[ -x "$HOME/.local/share/mitis/Mitis.AppImage" ]]; then
   echo "Mitis ya instalado"
 else
   # Sin conexión o sin servidor no se detiene la instalación: se puede
-  # repetir después con "instalar-mitis"
-  "$HOME/.local/bin/instalar-mitis" || echo "aviso: no se pudo instalar Mitis; ejecuta instalar-mitis más tarde"
+  # repetir después con "amatista-instalar-mitis"
+  "$HOME/.local/bin/amatista-instalar-mitis" || echo "aviso: no se pudo instalar Mitis; ejecuta amatista-instalar-mitis más tarde"
 fi
 
 # Tema GTK: sin esto gtk.css (paleta Amatista) no se aplica, porque sus

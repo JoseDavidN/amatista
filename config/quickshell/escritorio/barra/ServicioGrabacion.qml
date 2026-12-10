@@ -1,5 +1,5 @@
 // ==========================================================
-// Estado de la grabación de pantalla (script ~/.local/bin/grabar)
+// Estado de la grabación de pantalla (script amatista-grabar)
 //
 // El script escribe "<pid> <inicio epoch> <archivo>" en
 // $XDG_RUNTIME_DIR/grabacion mientras graba y lo vacía al terminar.
@@ -17,8 +17,9 @@ Singleton {
     id: servicio
 
     readonly property string archivo: Quickshell.env("XDG_RUNTIME_DIR") + "/grabacion"
-    // Ruta completa: Quickshell no tiene ~/.local/bin en su PATH
-    readonly property string grabar: Quickshell.env("HOME") + "/.local/bin/grabar"
+    // Por nombre: está en /usr/bin (paquete) o en ~/.local/bin (autostart.lua
+    // arranca Quickshell con esa carpeta en el PATH)
+    readonly property string grabar: "amatista-grabar"
 
     property bool grabando: false
     property real inicio: 0          // epoch en segundos

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Datos del hardware para el panel de la barra, sin permisos de root.
 #
-#   info-hardware fija    lo que no cambia (modelos, placa, RAM, PCI, USB...)
-#   info-hardware viva    uso, frecuencias, temperaturas, discos y procesos
+#   amatista-info-hardware fija    lo que no cambia (modelos, placa, RAM, PCI, USB...)
+#   amatista-info-hardware viva    uso, frecuencias, temperaturas, discos y procesos
 #
 # Cada línea es CLAVE|valor|valor...
 export LC_ALL=C
@@ -76,7 +76,7 @@ case "$1" in
         ;;
 
     *)
-        echo "Uso: info-hardware fija | viva" >&2
+        echo "Uso: amatista-info-hardware fija | viva" >&2
         exit 1
         ;;
 esac

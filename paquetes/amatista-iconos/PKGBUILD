@@ -1,0 +1,37 @@
+# Iconos Colloid, solo la variante violeta oscura y ya recortada: el script
+# de Colloid instala tres variantes y la oscura enlaza archivos de la clara;
+# se copian esos archivos y se quitan las variantes que sobran
+_raiz="$(cd "$startdir/../.." && pwd)"
+source "$_raiz/paquetes/version.sh"
+
+pkgname=amatista-iconos
+_etiqueta=2026-08-10
+pkgver=${_etiqueta//-/.}
+pkgrel=1
+pkgdesc="Iconos de Amatista (Colloid violeta oscuro)"
+arch=(any)
+url="https://github.com/vinceliuice/Colloid-icon-theme"
+license=(GPL-3.0-only)
+depends=(hicolor-icon-theme)
+makedepends=(git)
+source=("colloid::git+https://github.com/vinceliuice/Colloid-icon-theme.git#tag=$_etiqueta")
+sha256sums=('SKIP')
+
+package() {
+  local iconos="$pkgdir/usr/share/icons" oscuro enlace destino
+  install -d "$iconos"
+  # El script intenta actualizar la caché de iconos; eso lo hace pacman
+  "$srcdir/colloid/install.sh" -s default -t purple -d "$iconos" </dev/null
+  oscuro="$iconos/Colloid-Purple-Dark"
+  while IFS= read -r enlace; do
+    destino="$(readlink -f "$enlace")" || continue
+    case "$destino" in "$oscuro"/*) continue ;; esac
+    [[ -e $destino ]] || continue          # enlaces rotos que trae el tema
+    rm "$enlace"
+    cp -rL "$destino" "$enlace" 2>/dev/null || true
+  done < <(find "$oscuro" -type l)
+  rm -rf "$iconos/Colloid-Purple" "$iconos/Colloid-Purple-Light"
+  find "$oscuro" -name icon-theme.cache -delete
+  # Enlaces que siguen apuntando fuera del paquete (rotos ya en el tema)
+  find "$oscuro" -xtype l -delete
+}

@@ -109,7 +109,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 
 ### Sistema normalizado (antes de empaquetar)
 
-- [x] **Navegador**: Mitis como AppImage desde su servidor (`instalar-mitis`), en
+- [x] **Navegador**: Mitis como AppImage desde su servidor (`amatista-instalar-mitis`), en
       `~/.local/share/mitis` para que se actualice solo; predeterminado para enlaces y HTML.
 - [x] **Controladores por detección** (`lib/hardware.sh`): microcódigo Intel/AMD, Vulkan
       solo con controlador completo (Intel desde Broadwell, AMD con `amdgpu`), NVIDIA Turing o más nueva con `nvidia-open-dkms` (+ cabeceras de cada
@@ -140,9 +140,43 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] **Migraciones** (`migraciones/`, ver su LEEME): se ejecutan una vez por equipo.
 - [x] **Barra**: Amatista aparece en el panel de actualizaciones junto a Arch y AUR;
       aviso y botón "Revisar" si hay archivos `.nuevo`.
-- [ ] Verificar en el equipo: primera ejecución (adopta la configuración actual) y una
-      actualización real con un archivo editado.
+- [x] Verificar en el equipo: primera ejecución (adopta la configuración actual: 138
+      huellas, nada por revisar; respeta el fondo elegido y qt6ct.conf).
+- [ ] Verificar en el equipo: una actualización real con un archivo editado.
 - [ ] Verificar en la máquina virtual: instalación limpia y actualización posterior.
+
+### Amatista como distribución (ver PAQUETES.md)
+
+- [x] **1. Paquetes** (`paquetes/<nombre>/PKGBUILD`): `amatista` (metapaquete),
+      `amatista-escritorio`, `amatista-sistema`, `amatista-greeter`, `amatista-arranque`,
+      `amatista-cursor`, `amatista-iconos` y `mitis-bin`. Versión `AAAA.MM.DD.N` del último
+      commit que tocó cada paquete (`paquetes/version.sh`). Compilados y revisados con makepkg.
+- [x] Scripts con prefijo `amatista-` (`amatista-captura`, `amatista-grabar`...), llamados por
+      su nombre; Quickshell arranca con `~/.local/bin` en el PATH. Migración
+      `202612101830-scripts-amatista` (servicio de audio, apps predeterminadas, reinicio de la barra).
+- [x] **`amatista-configurar`**: aplica la configuración al usuario sin sesión gráfica; al
+      iniciar sesión se aplica sola si el paquete cambió (`iniciar-sesion.sh`).
+- [x] `amatista-actualizar` con paquetes: `yay -Syu` + `amatista-configurar`.
+- [x] Apps predeterminadas del sistema en `sistema/mimeapps.list`
+      (`herramientas/construir-mimeapps.sh`); Neovim y Yazi en kitty con `amatista-*.desktop`.
+- [ ] Probado en el equipo y en la VM: instalar los paquetes (necesita el repo `[amatista]`).
+- [ ] Licencia de Amatista y de Mitis (los PKGBUILD dicen `unknown`).
+- [x] **2. Repo `[amatista]`**: `.github/workflows/repo.yml` + `paquetes/publicar.sh`
+      compilan lo que cambió (y `chromium-widevine` y `yay-bin` del AUR), firman con la
+      clave `8E4180E2…41BFD5` (secretos `GPG_PRIVATE_KEY` y `GPG_PASSPHRASE`) y publican en
+      el release `repo`. `amatista-keyring` lleva la clave pública. Probado en local con
+      una clave de prueba (primera publicación, publicación de un solo paquete, borrado
+      de la versión vieja, nombres con época).
+- [ ] Primera ejecución real del workflow en GitHub.
+- [ ] Release `v0.28.0` de Mitis con el AppImage (hasta entonces `mitis-bin` se omite).
+- [ ] Migración de la copia de git a paquetes: agregar `[amatista]`, instalar `amatista`
+      con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,
+      temas de GRUB y Plymouth, `/etc/greetd`, `/etc/amatista`, consola), quitar la copia
+      local y el Mitis de `~/.local/share/mitis`.
+- [ ] `install.sh` sobre un Arch existente: `[amatista]` + metapaquete + controladores +
+      `amatista-configurar`.
+- [ ] **3. ISO** (archiso, perfil basado en `releng`).
+- [ ] **4. Instalador** (gum, particionado fijo con Btrfs, snapper, zram).
 
 ### Barra completa
 
@@ -152,7 +186,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] 4. Privacidad: micrófono y captura de pantalla
 - [x] 5. Panel de hardware con temperaturas; la píldora muestra la CPU (sin alertas, por decisión del usuario)
 - ~~6. Clima visible en la barra y calendario mensual~~ (descartado por decisión del usuario)
-- [x] 7. Indicador de actualizaciones de Arch y AUR (script `actualizaciones`, necesita `pacman-contrib`)
+- [x] 7. Indicador de actualizaciones de Arch y AUR (script `amatista-actualizaciones`, necesita `pacman-contrib`)
 - [x] 8. Aviso de respaldos: píldora solo si hay un problema o uno en marcha, panel con historial
 - ~~9. Título de la ventana activa~~ (descartado por decisión del usuario)
 - [x] 10. Red: indicador de VPN activa y velocidad en vivo en la píldora (la IP va en el tooltip)

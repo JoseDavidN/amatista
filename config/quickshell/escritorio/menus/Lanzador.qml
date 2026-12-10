@@ -392,9 +392,9 @@ Scope {
 
     function ejecutarSesion(id) {
         if (id === "bloquear") {
-            Quickshell.execDetached([home + "/.local/bin/bloquear"]);
+            Quickshell.execDetached(["amatista-bloquear"]);
         } else if (id === "suspender") {
-            Quickshell.execDetached(["sh", "-c", "\"$HOME/.local/bin/bloquear\" & sleep 1; systemctl suspend"]);
+            Quickshell.execDetached(["sh", "-c", "amatista-bloquear & sleep 1; systemctl suspend"]);
         } else if (id === "salir") {
             // Cierra Hyprland de forma ordenada; greetd vuelve a mostrar el inicio de sesion.
             // Con uwsm se usa "uwsm stop"; si Hyprland no responde, se termina la sesion de logind.

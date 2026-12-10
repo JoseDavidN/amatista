@@ -1,5 +1,5 @@
 // ==========================================================
-// Vigila los respaldos automáticos (script estado-respaldo, cada 10 minutos)
+// Vigila los respaldos automáticos (script amatista-estado-respaldo, cada 10 minutos)
 // Avisa si el último falló o se interrumpió, si llevan más de dos días sin
 // hacerse, si el disco no está montado o casi lleno, o si el temporizador
 // está apagado. En equipos sin respaldo.timer no hace nada.
@@ -15,7 +15,7 @@ import Quickshell.Io
 Singleton {
     id: servicio
 
-    readonly property string script: Quickshell.env("HOME") + "/.local/bin/estado-respaldo"
+    readonly property string script: "amatista-estado-respaldo"
     readonly property real maximoAtraso: 48 * 3600 * 1000
 
     property bool hay: false            // el equipo tiene respaldos configurados

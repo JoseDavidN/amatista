@@ -1,6 +1,6 @@
 // ==========================================================
 // Panel de hardware: procesador, memoria, gráficos, discos y equipo
-// Los datos salen de ~/.local/bin/info-hardware. Solo se consulta con el
+// Los datos salen de amatista-info-hardware. Solo se consulta con el
 // panel abierto: cada 2 s lo que cambia, una vez al abrir lo que no.
 // Clic en un dato = copiarlo.
 // ==========================================================
@@ -13,7 +13,7 @@ import qs.paneles
 PanelEmergente {
     id: panel
 
-    readonly property string script: Quickshell.env("HOME") + "/.local/bin/info-hardware"
+    readonly property string script: "amatista-info-hardware"
     readonly property int muestras: 60
 
     property string pestana: "cpu"

@@ -1,0 +1,15 @@
+# La configuración de cada usuario se aplica al iniciar sesión
+# (amatista-configurar --si-cambio, desde /etc/greetd/iniciar-sesion.sh)
+
+post_install() {
+  systemctl --global enable amatista-audio-automatico.service >/dev/null 2>&1 || true
+  echo "Configuración de Amatista: se aplica a cada usuario al iniciar sesión (o con amatista-configurar)."
+}
+
+post_upgrade() {
+  systemctl --global enable amatista-audio-automatico.service >/dev/null 2>&1 || true
+}
+
+pre_remove() {
+  systemctl --global disable amatista-audio-automatico.service >/dev/null 2>&1 || true
+}

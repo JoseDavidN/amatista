@@ -1,9 +1,9 @@
 #!/bin/sh
 # Capturas de pantalla (atajos en binds.lua)
 #
-#   captura area       elegir un área con el mouse (Imprimir)
-#   captura pantalla   el monitor donde está el mouse (Shift + Imprimir)
-#   captura ventana    la ventana activa (Alt + Imprimir)
+#   amatista-captura area       elegir un área con el mouse (Imprimir)
+#   amatista-captura pantalla   el monitor donde está el mouse (Shift + Imprimir)
+#   amatista-captura ventana    la ventana activa (Alt + Imprimir)
 #
 # Guarda en Imágenes/Capturas (carpeta de imágenes del usuario, xdg-user-dir), copia la imagen al portapapeles y avisa con
 # botones: Abrir (visor), Editar (satty) y Abrir carpeta (Yazi, con la captura elegida).
@@ -32,7 +32,7 @@ case "$1" in
         grim -g "$region" "$ARCHIVO"
         ;;
     *)
-        echo "Uso: captura area | pantalla | ventana" >&2
+        echo "Uso: amatista-captura area | pantalla | ventana" >&2
         exit 1
         ;;
 esac || { notify-send -a Captura "Captura" "No se pudo tomar la captura"; exit 1; }

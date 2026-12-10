@@ -1,0 +1,61 @@
+# Repo pacman [amatista]: compila, firma y publica los paquetes que cambiaron
+# en el release "repo" (paquetes/publicar.sh). Corre con cada push a main que
+# toque archivos empaquetados, una vez por semana (paquetes del AUR) y a mano.
+name: Repo [amatista]
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "paquetes/**"
+      - "packages/**"
+      - "config/**"
+      - "lib/**"
+      - "migraciones/**"
+      - "sistema/**"
+      - "assets/**"
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+# Un solo publicador a la vez: la base de datos no se puede escribir en paralelo
+concurrency:
+  group: repo-amatista
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Herramientas
+        run: |
+          pacman -Syu --noconfirm --needed git github-cli
+          git config --system --add safe.directory '*'
+          # makepkg no corre como root: usuario "constructor" con sudo para
+          # instalar las dependencias de compilación de los paquetes del AUR
+          useradd -m constructor
+          echo 'constructor ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/constructor
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # la versión de cada paquete sale del historial
+
+      - name: Clave de firma
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          chown -R constructor: "$GITHUB_WORKSPACE"
+          printf '%s\n' "$GPG_PRIVATE_KEY" | sudo -u constructor gpg --batch --import
+
+      - name: Compilar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          CLAVE: 8E4180E2AB676D3FB92F87E814C5DA047241BFD5
+        run: |
+          sudo -u constructor --preserve-env=GH_TOKEN,GPG_PASSPHRASE,CLAVE,GITHUB_REPOSITORY \
+            bash paquetes/publicar.sh

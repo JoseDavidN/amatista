@@ -1,0 +1,7 @@
+# Servicios del sistema de Amatista (el .install los activa al instalar)
+enable bluetooth.service
+enable upower.service
+# Hora automática por red
+enable systemd-timesyncd.service
+# Perfiles de energía (solo se instala en equipos con batería)
+enable power-profiles-daemon.service
