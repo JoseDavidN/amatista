@@ -167,9 +167,10 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       el release `repo`. `amatista-keyring` lleva la clave pública. Probado en local con
       una clave de prueba (primera publicación, publicación de un solo paquete, borrado
       de la versión vieja, nombres con época).
-- [ ] Primera ejecución real del workflow en GitHub.
+- [x] Primera ejecución real del workflow en GitHub (10 paquetes publicados y firmados;
+      firmas verificadas con la clave pública).
 - [ ] Release `v0.28.0` de Mitis con el AppImage (hasta entonces `mitis-bin` se omite).
-- [ ] Migración de la copia de git a paquetes: agregar `[amatista]`, instalar `amatista`
+- [ ] Migración de la copia de git a paquetes (`paquetes/migrar-a-paquetes.sh`, falta probarla en el equipo): agregar `[amatista]`, instalar `amatista`
       con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,
       temas de GRUB y Plymouth, `/etc/greetd`, `/etc/amatista`, consola), quitar la copia
       local y el Mitis de `~/.local/share/mitis`.
