@@ -180,8 +180,17 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       metapaquete + controladores + `yay-bin`, 03 correcciones de hardware, 04
       `amatista-configurar`. Una instalación desde git se pasa a paquetes.
 - [ ] Probar `install.sh` en la VM sobre un Arch recién instalado.
-- [ ] **3. ISO** (archiso, perfil basado en `releng`).
-- [ ] **4. Instalador** (gum, particionado fijo con Btrfs, snapper, zram).
+- [x] **3. ISO** (`iso/construir.sh`): perfil `releng` + `iso/`, instalador al iniciar en tty1,
+      paleta en la consola y los paquetes del sistema completo dentro (bases de datos y
+      paquetes del momento de construirla) para instalar sin internet (~3,5 GB).
+- [x] **4. Instalador** (`iso/instalador/amatista-instalador`): idioma, teclado, zona, red
+      (wifi con iwctl o sin internet), disco completo con GPT + EFI/BIOS boot + swap 2 GiB +
+      Btrfs (@, @home, @var_log, @pkg, @docker, @srv), pacstrap, zram, GRUB, snapper,
+      snap-pac, grub-btrfs, usuario con sudo y `amatista-configurar`. Sin preguntas con
+      `AMATISTA_RESPUESTAS` (pruebas).
+- [x] Probado en la VM (UEFI, con internet): instala y arranca en la pantalla de inicio.
+- [ ] Probar en la VM: flujo con preguntas, instalación sin internet y arranque por BIOS.
+- [x] `/etc/os-release` de Amatista (`ID=amatista`, `ID_LIKE=arch`) desde `amatista-sistema`.
 
 ### Barra completa
 

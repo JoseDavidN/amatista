@@ -1,0 +1,5 @@
+# Paquetes extra del sistema en vivo de la ISO (se suman a los de releng)
+# Interfaz del instalador
+gum
+# Clave del repo [amatista]: pacman-init la agrega al llavero del sistema en vivo
+amatista-keyring

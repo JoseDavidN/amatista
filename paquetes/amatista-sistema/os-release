@@ -1,0 +1,10 @@
+NAME="Amatista"
+PRETTY_NAME="Amatista"
+ID=amatista
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;185;140;255"
+HOME_URL="https://github.com/JoseDavidN/amatista"
+DOCUMENTATION_URL="https://github.com/JoseDavidN/amatista"
+SUPPORT_URL="https://github.com/JoseDavidN/amatista/issues"
+BUG_REPORT_URL="https://github.com/JoseDavidN/amatista/issues"

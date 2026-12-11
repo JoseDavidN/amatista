@@ -1,0 +1,438 @@
+#!/usr/bin/env bash
+# ==========================================================
+# Instalador de Amatista (en la ISO, como root)
+#
+#   amatista-instalador
+#
+# Idioma, teclado y zona horaria → red → disco → usuario → resumen →
+# instalación con progreso → reiniciar. Usa el disco completo, siempre con
+# el mismo esquema (PAQUETES.md): GPT con EFI de 512 MiB (BIOS: BIOS boot de
+# 1 MiB), swap de 2 GiB y Btrfs con @, @home, @var_log, @pkg, @docker y @srv;
+# snapper, snap-pac y grub-btrfs; zram de hasta 4 GiB; sin cifrado.
+#
+# Sin preguntas (pruebas en máquina virtual): AMATISTA_RESPUESTAS=<archivo>
+# con IDIOMA, TECLADO, ZONA, DISCO, NOMBRE, USUARIO, CLAVE, EQUIPO y,
+# opcional, SIN_INTERNET=1 y REINICIAR=apagar|reiniciar|no.
+# ==========================================================
+set -uo pipefail
+
+REPO=/opt/amatista
+export REPO
+DESTINO=/mnt
+REGISTROS=/root/amatista-instalacion
+REGISTRO="$REGISTROS/instalacion.log"
+REGISTRO_ETAPA="$REGISTRO"
+OPCIONES_BTRFS="rw,noatime,compress=zstd:1,ssd,discard=async,space_cache=v2"
+
+[[ $EUID -eq 0 ]] || { echo "El instalador corre como root (en la ISO)." >&2; exit 1; }
+mkdir -p "$REGISTROS"
+: > "$REGISTRO"
+
+source "$REPO/lib/ui.sh"
+source "$REPO/lib/hardware.sh"
+source "$REPO/lib/paquetes.sh"
+
+AUTO=0
+if [[ -n ${AMATISTA_RESPUESTAS:-} ]]; then
+  # shellcheck source=/dev/null
+  source "$AMATISTA_RESPUESTAS"
+  AUTO=1
+fi
+
+trap 'printf "\033[?25h"' EXIT
+trap 'printf "\033[?25h\n\n  Instalación interrumpida. Registro: %s\n\n" "$REGISTRO"; exit 130' INT TERM
+
+# ---------- Preguntas ----------
+elegir()   { gum choose --header "  $1" "${@:2}"; }
+preguntar(){ gum input --prompt "  $1: " --placeholder "${2:-}" --value "${3:-}"; }
+pantalla() { clear; logo; }
+
+pedir_idioma() {
+  local o
+  o=$(elegir "Idioma del sistema" \
+    "Español (Colombia)" "Español (México)" "Español (Argentina)" "Español (Chile)" \
+    "Español (España)" "English (United States)") || exit 1
+  case "$o" in
+    *Colombia*)  IDIOMA=es_CO.UTF-8 ;;
+    *México*)    IDIOMA=es_MX.UTF-8 ;;
+    *Argentina*) IDIOMA=es_AR.UTF-8 ;;
+    *Chile*)     IDIOMA=es_CL.UTF-8 ;;
+    *España*)    IDIOMA=es_ES.UTF-8 ;;
+    *)           IDIOMA=en_US.UTF-8 ;;
+  esac
+}
+
+pedir_teclado() {
+  local o
+  o=$(elegir "Distribución del teclado" \
+    "Latinoamericano (la-latin1)" "Español (es)" "Inglés de EE. UU. (us)" "Otra...") || exit 1
+  case "$o" in
+    *la-latin1*) TECLADO=la-latin1 ;;
+    *"(es)"*)    TECLADO=es ;;
+    *"(us)"*)    TECLADO=us ;;
+    *) TECLADO=$(localectl list-keymaps | gum filter --placeholder "Busca la distribución...") || exit 1 ;;
+  esac
+  loadkeys "$TECLADO" 2>/dev/null || true
+}
+
+pedir_zona() {
+  local sugerida=America/Bogota
+  case "$IDIOMA" in
+    es_MX*) sugerida=America/Mexico_City ;; es_AR*) sugerida=America/Argentina/Buenos_Aires ;;
+    es_CL*) sugerida=America/Santiago ;;    es_ES*) sugerida=Europe/Madrid ;;
+    en_US*) sugerida=America/New_York ;;
+  esac
+  if gum confirm --affirmative "Sí" --negative "Elegir otra" "  ¿Zona horaria $sugerida?"; then
+    ZONA=$sugerida
+  else
+    ZONA=$(timedatectl list-timezones | gum filter --placeholder "Busca tu ciudad...") || exit 1
+  fi
+}
+
+hay_internet() { curl -fsI --max-time 8 https://archlinux.org >/dev/null 2>&1; }
+
+conectar_wifi() {
+  local disp red clave
+  disp=$(iwctl device list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/station/{print $1; exit}')
+  [[ -n $disp ]] || { titulo "No se encontró una tarjeta wifi."; sleep 2; return 1; }
+  iwctl station "$disp" scan; sleep 3
+  red=$(iwctl station "$disp" get-networks 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' |
+    awk 'NR > 4 && NF { sub(/^ *> */, ""); sub(/  +(psk|open|8021x).*$/, ""); if ($0 != "") print }' |
+    gum choose --header "  Red wifi") || return 1
+  clave=$(gum input --password --prompt "  Contraseña de $red: ") || return 1
+  iwctl --passphrase "$clave" station "$disp" connect "$red"
+  sleep 5
+}
+
+pedir_red() {
+  SIN_INTERNET=0
+  while ! hay_internet; do
+    pantalla
+    caja "$(gum style --foreground "$AMBAR" --bold 'Sin internet')" "" \
+      "Conéctate para instalar las versiones más nuevas, o instala con los" \
+      "paquetes que trae la ISO (después se actualizan con amatista-actualizar)."
+    echo
+    case "$(elegir "¿Qué hacer?" "Conectar a wifi" "Reintentar (cable)" "Instalar sin internet")" in
+      "Conectar a wifi") conectar_wifi ;;
+      "Instalar sin internet") SIN_INTERNET=1; return 0 ;;
+      "") exit 1 ;;
+    esac
+  done
+}
+
+# Discos donde se puede instalar (sin el de la ISO)
+discos() {
+  local iso
+  iso=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null | xargs -r lsblk -no PKNAME 2>/dev/null | head -n 1)
+  lsblk -dpno NAME,SIZE,TYPE,MODEL | awk -v iso="/dev/$iso" '$3 == "disk" && $1 != iso {
+    m = ""; for (i = 4; i <= NF; i++) m = m " " $i
+    printf "%s  %s %s\n", $1, $2, m }'
+}
+
+pedir_disco() {
+  local lista o bytes
+  mapfile -t lista < <(discos)
+  ((${#lista[@]})) || { aviso_error "No se encontró ningún disco para instalar."; exit 1; }
+  o=$(elegir "Disco donde se instala Amatista (se usa completo)" "${lista[@]}") || exit 1
+  DISCO=${o%% *}
+  bytes=$(lsblk -dbno SIZE "$DISCO")
+  if ((bytes < 20 * 1024 * 1024 * 1024)); then
+    aviso_error "Amatista necesita un disco de al menos 20 GB."; sleep 3; pedir_disco; return
+  fi
+  echo
+  aviso_error "$(gum style --foreground "$ERROR" --bold "Se borrará TODO lo que hay en $DISCO")" "" "$o"
+  echo
+  gum confirm --default=false --affirmative "Borrar y usar" --negative "Elegir otro" \
+    "  ¿Usar $DISCO para Amatista?" || { pantalla; pedir_disco; }
+}
+
+pedir_usuario() {
+  local c2
+  NOMBRE=$(preguntar "Tu nombre" "Ana Pérez") || exit 1
+  while true; do
+    USUARIO=$(preguntar "Usuario" "ana" "$(printf '%s' "${NOMBRE%% *}" | iconv -f utf-8 -t ascii//TRANSLIT 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')") || exit 1
+    [[ $USUARIO =~ ^[a-z_][a-z0-9_-]{0,31}$ && $USUARIO != root ]] && break
+    titulo "Usuario: minúsculas, números, - y _ (empieza con letra)."
+  done
+  while true; do
+    CLAVE=$(gum input --password --prompt "  Contraseña: ") || exit 1
+    c2=$(gum input --password --prompt "  Repite la contraseña: ") || exit 1
+    [[ -n $CLAVE && $CLAVE == "$c2" ]] && break
+    titulo "Las contraseñas no coinciden (o están vacías)."
+  done
+  while true; do
+    EQUIPO=$(preguntar "Nombre del equipo" "amatista" "amatista") || exit 1
+    [[ $EQUIPO =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$ ]] && break
+    titulo "Nombre del equipo: letras, números y guiones."
+  done
+}
+
+# ---------- Etapas ----------
+UEFI=0
+[[ -d /sys/firmware/efi ]] && UEFI=1
+
+# Partición n del disco (sda1, nvme0n1p1...)
+particion() { lsblk -lnpo NAME,TYPE "$DISCO" | awk -v n="$1" '$2 == "part" { if (++i == n) print $1 }'; }
+
+etapa_disco() {
+  local p1 p2 p3 sv
+  umount -R "$DESTINO" 2>/dev/null || true
+  swapoff -a 2>/dev/null || true
+  wipefs -af "$DISCO"
+  sgdisk --zap-all "$DISCO"
+  if ((UEFI)); then
+    sgdisk -n 1:0:+512M -t 1:ef00 -c 1:EFI "$DISCO"
+  else
+    sgdisk -n 1:0:+1M -t 1:ef02 -c 1:BIOS "$DISCO"
+  fi
+  sgdisk -n 2:0:+2G -t 2:8200 -c 2:swap "$DISCO"
+  sgdisk -n 3:0:0 -t 3:8300 -c 3:amatista "$DISCO"
+  partprobe "$DISCO"; udevadm settle
+  p1=$(particion 1); p2=$(particion 2); p3=$(particion 3)
+  echo "particiones: $p1 $p2 $p3"
+
+  ((UEFI)) && mkfs.fat -F 32 -n EFI "$p1"
+  mkswap -L swap "$p2"
+  mkfs.btrfs -f -L amatista "$p3"
+
+  mount "$p3" "$DESTINO"
+  for sv in @ @home @var_log @pkg @docker @srv; do
+    btrfs subvolume create "$DESTINO/$sv"
+  done
+  umount "$DESTINO"
+
+  mount -o "$OPCIONES_BTRFS,subvol=@" "$p3" "$DESTINO"
+  mkdir -p "$DESTINO"/{home,var/log,var/cache/pacman/pkg,var/lib/docker,srv}
+  mount -o "$OPCIONES_BTRFS,subvol=@home"    "$p3" "$DESTINO/home"
+  mount -o "$OPCIONES_BTRFS,subvol=@var_log" "$p3" "$DESTINO/var/log"
+  mount -o "$OPCIONES_BTRFS,subvol=@pkg"     "$p3" "$DESTINO/var/cache/pacman/pkg"
+  mount -o "$OPCIONES_BTRFS,subvol=@docker"  "$p3" "$DESTINO/var/lib/docker"
+  mount -o "$OPCIONES_BTRFS,subvol=@srv"     "$p3" "$DESTINO/srv"
+  if ((UEFI)); then
+    mkdir -p "$DESTINO/boot/efi"
+    mount "$p1" "$DESTINO/boot/efi"
+  fi
+  swapon "$p2"
+  findmnt -R "$DESTINO"
+}
+
+# pacman.conf sin internet: las bases de datos y los paquetes de la ISO
+conf_sin_internet() {
+  local c=/tmp/pacman-sin-internet.conf
+  sed -E '/^\[(core|extra|multilib|amatista)\]/,/^$/d' /etc/pacman.conf > "$c"
+  sed -i "s|^\[options\]|[options]\nCacheDir = $REPO/paquetes/|" "$c"
+  printf '\n[%s]\nServer = file://%s/sync\n' core "$REPO" extra "$REPO" >> "$c"
+  printf '\n[amatista]\nSigLevel = Required DatabaseOptional\nServer = file://%s/sync\n' "$REPO" >> "$c"
+  echo "$c"
+}
+
+# pacman.conf con internet: el del sistema en vivo más [amatista]
+conf_en_linea() {
+  local c=/tmp/pacman-en-linea.conf
+  cp /etc/pacman.conf "$c"
+  grep -q '^\[amatista\]' "$c" ||
+    printf '\n[amatista]\nSigLevel = Required DatabaseRequired\nServer = https://github.com/JoseDavidN/amatista/releases/download/repo\n' >> "$c"
+  echo "$c"
+}
+
+etapa_paquetes() {
+  local hw paquetes
+  mapfile -t hw < <(hw_paquetes)
+  mapfile -t paquetes < <(paquetes_base)
+  paquetes+=(amatista "${hw[@]}")
+  echo "paquetes: ${paquetes[*]}"
+  if ((SIN_INTERNET)); then
+    pacstrap -K -c -C "$(conf_sin_internet)" "$DESTINO" "${paquetes[@]}"
+  else
+    pacstrap -K -C "$(conf_en_linea)" "$DESTINO" "${paquetes[@]}"
+  fi
+}
+
+en_destino() { arch-chroot "$DESTINO" "$@"; }
+
+etapa_sistema() {
+  # Montajes (la swap con prioridad baja: zram va primero)
+  genfstab -U "$DESTINO" > "$DESTINO/etc/fstab"
+  sed -i -E '/\sswap\s/ s/\sdefaults\s/ defaults,pri=10 /' "$DESTINO/etc/fstab"
+  cat "$DESTINO/etc/fstab"
+
+  # Idioma, teclado, zona horaria y nombre del equipo
+  sed -i -E "s/^#(${IDIOMA//./\\.} UTF-8)/\1/; s/^#(en_US\.UTF-8 UTF-8)/\1/" "$DESTINO/etc/locale.gen"
+  en_destino locale-gen
+  echo "LANG=$IDIOMA" > "$DESTINO/etc/locale.conf"
+  echo "KEYMAP=$TECLADO" > "$DESTINO/etc/vconsole.conf"
+  ln -sf "/usr/share/zoneinfo/$ZONA" "$DESTINO/etc/localtime"
+  en_destino hwclock --systohc
+  echo "$EQUIPO" > "$DESTINO/etc/hostname"
+  printf '127.0.0.1 localhost\n::1       localhost\n127.0.1.1 %s\n' "$EQUIPO" > "$DESTINO/etc/hosts"
+
+  # Repo [amatista] para las actualizaciones (sin internet se instaló de la ISO)
+  if ! grep -q '^\[amatista\]' "$DESTINO/etc/pacman.conf"; then
+    printf '\n# Amatista (paquetes firmados, https://github.com/JoseDavidN/amatista)\n[amatista]\nSigLevel = Required DatabaseRequired\nServer = https://github.com/JoseDavidN/amatista/releases/download/repo\n' \
+      >> "$DESTINO/etc/pacman.conf"
+  fi
+
+  # zram: hasta 4 GiB con zstd, antes que la partición de swap
+  printf '[zram0]\nzram-size = min(ram, 4096)\ncompression-algorithm = zstd\nswap-priority = 100\n' \
+    > "$DESTINO/etc/systemd/zram-generator.conf"
+
+  # Imagen de arranque con los ganchos del equipo de referencia (Plymouth incluido);
+  # NVIDIA sin "kms" (recomendación de la wiki de Arch)
+  sed -i -E 's/^HOOKS=.*/HOOKS=(base systemd plymouth autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck)/' \
+    "$DESTINO/etc/mkinitcpio.conf"
+  if en_destino pacman -Qq nvidia-open-dkms &>/dev/null; then
+    sed -i -E '/^HOOKS=/ s/ kms\b//' "$DESTINO/etc/mkinitcpio.conf"
+  fi
+  en_destino mkinitcpio -P
+
+  # Usuario con sudo; root sin contraseña (bloqueado)
+  en_destino useradd -m -G wheel -s /usr/bin/zsh -c "$NOMBRE" "$USUARIO"
+  printf '%s:%s\n' "$USUARIO" "$CLAVE" | en_destino chpasswd
+  en_destino passwd -l root
+  echo '%wheel ALL=(ALL:ALL) ALL' > "$DESTINO/etc/sudoers.d/10-wheel"
+  chmod 440 "$DESTINO/etc/sudoers.d/10-wheel"
+
+  # Arranque: GRUB (en UEFI también en la ruta de respaldo, para firmwares
+  # que olvidan la entrada) con instantáneas en el menú (grub-btrfs)
+  if ((UEFI)); then
+    en_destino grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Amatista
+    en_destino grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable
+  else
+    en_destino grub-install --target=i386-pc "$DISCO"
+  fi
+
+  # Instantáneas: snapper (configuración "root", /.snapshots dentro de @),
+  # una antes y otra después de cada pacman (snap-pac)
+  en_destino snapper --no-dbus -c root create-config /
+  en_destino grub-mkconfig -o /boot/grub/grub.cfg
+
+  en_destino systemctl enable NetworkManager.service fstrim.timer \
+    snapper-cleanup.timer grub-btrfsd.service
+}
+
+etapa_amatista() {
+  local c
+  # Correcciones de hardware: parte del sistema
+  for c in $(hw_correcciones); do
+    if [[ -d $REPO/sistema/hardware/$c/sistema ]]; then
+      cp -r --no-preserve=ownership "$REPO/sistema/hardware/$c/sistema/." "$DESTINO/"
+      echo "corrección de hardware: $c"
+    fi
+  done
+  # Configuración del usuario (~/.config, fondos...) con su idioma
+  en_destino runuser -u "$USUARIO" -- env HOME="/home/$USUARIO" LANG="$IDIOMA" \
+    /usr/bin/amatista-configurar
+}
+
+ETAPAS_FUNCION=(etapa_disco etapa_paquetes etapa_sistema etapa_amatista)
+ETAPAS_TITULO=(
+  "Disco: particiones y Btrfs"
+  "Instalando Arch Linux y Amatista"
+  "Sistema: idioma, usuario, arranque e instantáneas"
+  "Configuración de Amatista"
+)
+ETAPAS_ESTADO=(pendiente pendiente pendiente pendiente)
+
+ejecutar_etapa() {
+  local i=$1 pid inicio giro=0 codigo
+  REGISTRO_ETAPA="$REGISTROS/etapa-$((i + 1)).log"
+  : > "$REGISTRO_ETAPA"
+  ETAPAS_ESTADO[$i]=activa
+  inicio=$SECONDS
+  ( set -e; "${ETAPAS_FUNCION[$i]}" ) </dev/null >"$REGISTRO_ETAPA" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    dibujar "$i" "$inicio" "$giro"
+    giro=$((giro + 1))
+    sleep 0.2
+  done
+  wait "$pid"; codigo=$?
+  { printf '\n===== %s — código %d =====\n' "${ETAPAS_TITULO[$i]}" "$codigo"
+    cat "$REGISTRO_ETAPA"; } >>"$REGISTRO"
+  return "$codigo"
+}
+
+# ---------- Inicio ----------
+pantalla
+gpus=$(hw_gpus | sed 's/intel/Intel/; s/amd/AMD/; s/nvidia/NVIDIA/' | paste -sd ' ')
+caja "$(gum style --foreground "$ACENTO" --bold 'Bienvenido al instalador de Amatista')" "" \
+  "Procesador   $(hw_cpu)" \
+  "Video        ${gpus:-desconocido}" \
+  "Arranque     $( ((UEFI)) && echo UEFI || echo BIOS)" \
+  "" \
+  "$(gum style --foreground "$TENUE" "Para salir a la terminal: Ctrl+C (volver: amatista-instalador)")"
+echo
+
+if ((!AUTO)); then
+  pedir_idioma
+  pedir_teclado
+  pedir_zona
+  pantalla; pedir_red
+  pantalla; pedir_disco
+  pantalla; pedir_usuario
+else
+  SIN_INTERNET=${SIN_INTERNET:-0}
+  ((SIN_INTERNET)) || hay_internet || SIN_INTERNET=1
+fi
+
+if ((!AUTO)); then
+  pantalla
+  caja "$(gum style --foreground "$ACENTO" --bold 'Resumen')" "" \
+    "Idioma       $IDIOMA" \
+    "Teclado      $TECLADO" \
+    "Zona         $ZONA" \
+    "Internet     $( ((SIN_INTERNET)) && echo 'no (paquetes de la ISO)' || echo sí)" \
+    "Disco        $DISCO (se borra completo)" \
+    "Usuario      $USUARIO ($NOMBRE)" \
+    "Equipo       $EQUIPO"
+  echo
+  gum confirm --default=false --affirmative "Instalar" --negative "Cancelar" \
+    "  ¿Instalar Amatista?" || { titulo "Instalación cancelada."; exit 0; }
+fi
+
+clear
+printf '\033[?25l'
+i=0
+while ((i < ${#ETAPAS_FUNCION[@]})); do
+  if ejecutar_etapa "$i"; then
+    ETAPAS_ESTADO[$i]=ok; i=$((i + 1)); continue
+  fi
+  ETAPAS_ESTADO[$i]=fallo
+  dibujar -1 0 0
+  printf '\033[?25h'; echo
+  aviso_error "$(gum style --foreground "$ERROR" --bold "Falló: ${ETAPAS_TITULO[$i]}")" "" \
+    "Registro: $REGISTRO_ETAPA"
+  echo
+  ((AUTO)) && exit 1
+  case "$(elegir "¿Qué hacer?" "Reintentar" "Salir a la terminal")" in
+    Reintentar) ETAPAS_ESTADO[$i]=pendiente; printf '\033[?25l'; clear ;;
+    *) exit 1 ;;
+  esac
+done
+
+dibujar -1 0 0
+printf '\033[?25h'; echo
+cp "$REGISTRO" "$DESTINO/var/log/amatista-instalacion.log" 2>/dev/null || true
+caja "$(gum style --foreground "$VERDE" --bold 'Amatista quedó instalado')" "" \
+  "Saca el medio de instalación y reinicia." \
+  "Al encender entrarás a la pantalla de inicio de sesión." \
+  "Super + A muestra todos los atajos de teclado." \
+  "" \
+  "$(gum style --foreground "$TENUE" "Registro: /var/log/amatista-instalacion.log")"
+echo
+
+terminar() {
+  sync
+  umount -R "$DESTINO" 2>/dev/null || true
+  swapoff -a 2>/dev/null || true
+}
+if ((AUTO)); then
+  terminar
+  case "${REINICIAR:-apagar}" in
+    reiniciar) systemctl reboot ;;
+    apagar)    systemctl poweroff ;;
+  esac
+elif gum confirm --affirmative "Reiniciar" --negative "Quedarme en la terminal" "  ¿Reiniciar ahora?"; then
+  terminar
+  systemctl reboot
+fi

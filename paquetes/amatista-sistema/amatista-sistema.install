@@ -1,11 +1,29 @@
 # Activa los servicios de Amatista y el llavero para git. Funciona dentro del
 # chroot de la ISO (no arranca nada: solo los deja activados)
 
+# Nombre del sistema (fastfetch, hostnamectl, el arranque...): /etc/os-release
+# tiene prioridad sobre /usr/lib/os-release (de Arch). Es un enlace al de
+# Amatista; solo se cambia si era el enlace de Arch o ya era el de Amatista
+_os_release() {
+  local actual
+  actual=$(readlink /etc/os-release 2>/dev/null || true)
+  case "$actual" in
+    ../usr/lib/os-release|/usr/lib/os-release|/usr/lib/amatista/os-release|"")
+      [[ -e /etc/os-release && -z $actual ]] && return 0   # archivo propio del usuario
+      ln -sfn /usr/lib/amatista/os-release /etc/os-release ;;
+  esac
+}
+
 _servicios=(bluetooth.service upower.service systemd-timesyncd.service power-profiles-daemon.service)
 _usuario=(gnome-keyring-daemon.socket gcr-ssh-agent.socket)
 
+post_upgrade() {
+  _os_release
+}
+
 post_install() {
   local s
+  _os_release
   for s in "${_servicios[@]}"; do
     systemctl enable "$s" >/dev/null 2>&1 || true   # power-profiles-daemon solo con batería
   done
@@ -15,6 +33,9 @@ post_install() {
 }
 
 pre_remove() {
+  if [[ $(readlink /etc/os-release 2>/dev/null) == /usr/lib/amatista/os-release ]]; then
+    ln -sfn ../usr/lib/os-release /etc/os-release
+  fi
   systemctl --global disable "${_usuario[@]}" >/dev/null 2>&1 || true
   if [[ $(git config --system credential.helper 2>/dev/null) == /usr/lib/git-core/git-credential-libsecret ]]; then
     git config --system --unset credential.helper

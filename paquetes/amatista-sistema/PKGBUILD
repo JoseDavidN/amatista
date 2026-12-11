@@ -20,6 +20,7 @@ package() {
   # Archivo de apps predeterminadas del escritorio Hyprland (XDG_CURRENT_DESKTOP)
   install -Dm644 "$_raiz/sistema/mimeapps.list" \
     "$pkgdir/usr/share/applications/hyprland-mimeapps.list"
+  install -Dm644 "$startdir/os-release" "$pkgdir/usr/lib/amatista/os-release"
   install -Dm644 "$startdir/90-amatista.preset" \
     "$pkgdir/usr/lib/systemd/system-preset/90-amatista.preset"
   install -Dm644 "$startdir/90-amatista-usuario.preset" \
