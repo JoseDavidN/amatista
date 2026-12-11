@@ -159,7 +159,8 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] `amatista-actualizar` con paquetes: `yay -Syu` + `amatista-configurar`.
 - [x] Apps predeterminadas del sistema en `sistema/mimeapps.list`
       (`herramientas/construir-mimeapps.sh`); Neovim y Yazi en kitty con `amatista-*.desktop`.
-- [ ] Probado en el equipo y en la VM: instalar los paquetes (necesita el repo `[amatista]`).
+- [x] Probado en el equipo: instalar los paquetes desde el repo `[amatista]`.
+- [ ] Probado en la VM: instalación limpia con los paquetes.
 - [ ] Licencia de Amatista y de Mitis (los PKGBUILD dicen `unknown`).
 - [x] **2. Repo `[amatista]`**: `.github/workflows/repo.yml` + `paquetes/publicar.sh`
       compilan lo que cambió (y `chromium-widevine` y `yay-bin` del AUR), firman con la
@@ -170,7 +171,8 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] Primera ejecución real del workflow en GitHub (10 paquetes publicados y firmados;
       firmas verificadas con la clave pública).
 - [ ] Release `v0.28.0` de Mitis con el AppImage (hasta entonces `mitis-bin` se omite).
-- [ ] Migración de la copia de git a paquetes (`paquetes/migrar-a-paquetes.sh`, falta probarla en el equipo): agregar `[amatista]`, instalar `amatista`
+- [x] Migración de la copia de git a paquetes (`paquetes/migrar-a-paquetes.sh`, probada en el
+      equipo i5 el 2026-12-10: 9 paquetes firmados, sin archivos alterados ni `.nuevo`): agregar `[amatista]`, instalar `amatista`
       con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,
       temas de GRUB y Plymouth, `/etc/greetd`, `/etc/amatista`, consola), quitar la copia
       local y el Mitis de `~/.local/share/mitis`.
