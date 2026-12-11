@@ -1,6 +1,7 @@
 # Repo pacman [amatista]: compila, firma y publica los paquetes que cambiaron
 # en el release "repo" (paquetes/publicar.sh). Corre con cada push a main que
-# toque archivos empaquetados, una vez por semana (paquetes del AUR) y a mano.
+# toque archivos empaquetados, cada día (Mitis cuando Arch sube Qt, paquetes
+# del AUR) y a mano.
 name: Repo [amatista]
 
 on:
@@ -15,7 +16,7 @@ on:
       - "sistema/**"
       - "assets/**"
   schedule:
-    - cron: "17 6 * * 1"
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 # Un solo publicador a la vez: la base de datos no se puede escribir en paralelo

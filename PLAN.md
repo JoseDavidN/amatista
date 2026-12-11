@@ -149,7 +149,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 
 - [x] **1. Paquetes** (`paquetes/<nombre>/PKGBUILD`): `amatista` (metapaquete),
       `amatista-escritorio`, `amatista-sistema`, `amatista-greeter`, `amatista-arranque`,
-      `amatista-cursor`, `amatista-iconos` y `mitis-bin`. Versión `AAAA.MM.DD.N` del último
+      `amatista-cursor`, `amatista-iconos` y `mitis` (antes `mitis-bin`, el AppImage). Versión `AAAA.MM.DD.N` del último
       commit que tocó cada paquete (`paquetes/version.sh`). Compilados y revisados con makepkg.
 - [x] Scripts con prefijo `amatista-` (`amatista-captura`, `amatista-grabar`...), llamados por
       su nombre; Quickshell arranca con `~/.local/bin` en el PATH. Migración
@@ -170,7 +170,9 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       de la versión vieja, nombres con época).
 - [x] Primera ejecución real del workflow en GitHub (10 paquetes publicados y firmados;
       firmas verificadas con la clave pública).
-- [ ] Release `v0.28.0` de Mitis con el AppImage (hasta entonces `mitis-bin` se omite).
+- [x] Mitis compilado contra el Qt de Arch (`paquetes/mitis`): el AppImage no trae los
+      códecs H.264/AAC. Versión con la de Qt (`0.28.0_qt6.12.1`), workflow diario para
+      recompilarlo cuando Arch sube Qt; sustituye y retira `mitis-bin`.
 - [x] Migración de la copia de git a paquetes (`paquetes/migrar-a-paquetes.sh`, probada en el
       equipo i5 el 2026-12-10: 9 paquetes firmados, sin archivos alterados ni `.nuevo`): agregar `[amatista]`, instalar `amatista`
       con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,

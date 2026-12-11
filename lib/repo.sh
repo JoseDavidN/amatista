@@ -10,7 +10,7 @@ REPO_CLAVE_URL="https://raw.githubusercontent.com/JoseDavidN/amatista/main/paque
 
 # Paquetes que pide el metapaquete "amatista"
 REPO_PAQUETES=(amatista amatista-keyring amatista-escritorio amatista-sistema amatista-greeter
-               amatista-arranque amatista-cursor amatista-iconos mitis-bin)
+               amatista-arranque amatista-cursor amatista-iconos mitis)
 
 # El repo publicado tiene todo lo que pide el metapaquete (antes de tocar nada)
 repo_completo() {

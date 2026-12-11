@@ -13,7 +13,10 @@ BUILDDIR=/tmp/amatista/build PKGDEST=/tmp/amatista/paquetes SRCDEST=/tmp/amatist
 ```
 
 - `amatista-iconos` descarga Colloid de GitHub (etiqueta fija en `_etiqueta`).
-- `mitis-bin` descarga el AppImage del release `v$pkgver` de Mitis; para probarlo
-  sin release, copia el AppImage a `SRCDEST` con el nombre `Mitis-<versión>-x86_64.AppImage`.
+- `mitis` compila Mitis (etiqueta `v$_mitis`) contra el Qt de Arch, que trae los códecs
+  H.264 y AAC (el AppImage no). Su versión lleva la de Qt (`0.28.0_qt6.12.1`): el workflow,
+  que corre cada día, lo recompila cuando Arch sube Qt. Necesita Qt instalado: se compila
+  con `makepkg -s` (o en un contenedor `archlinux:base-devel`). Sustituye a `mitis-bin`
+  (`replaces=`), que `publicar.sh` retiró del repo (`RETIRADOS`).
 - `aur.txt`: paquetes del AUR que el repo recompila (`chromium-widevine`, `yay-bin`).
 - Al cambiar las apps predeterminadas: `herramientas/construir-mimeapps.sh`.

@@ -1,0 +1,52 @@
+# Mitis, el navegador de Amatista, compilado contra el Qt de Arch: su
+# qt6-webengine trae los códecs propietarios (H.264, AAC), que el AppImage
+# (Qt oficial) no tiene. El repo [amatista] lo publica ya compilado: los
+# equipos solo lo descargan.
+#
+# La versión lleva la de Qt con la que se compiló (0.28.0_qt6.12.1): Mitis
+# usa una parte privada de Qt (GuiPrivate), así que cuando Arch sube Qt el
+# workflow lo vuelve a compilar y pacman lo ve como una versión nueva.
+# Para una versión nueva de Mitis basta con cambiar _mitis (su etiqueta v*).
+pkgname=mitis
+_mitis=0.28.0
+_qt=$( (pacman -Si qt6-base 2>/dev/null || pacman -Qi qt6-base 2>/dev/null) |
+  sed -n 's/^\(Version\|Versión\) *: \([0-9.]*\).*/\2/p' | head -n 1)
+pkgver=${_mitis}_qt${_qt:-0}
+pkgrel=1
+pkgdesc="Navegador web ligero con interfaz propia"
+arch=(x86_64)
+url="https://github.com/JoseDavidN/mitis"
+license=(GPL-3.0-only)
+# Misma versión menor de Qt con la que se compiló (parte privada de Qt)
+depends=("qt6-base>=$_qt" "qt6-base<${_qt%.*}.99"
+         qt6-declarative qt6-webengine qt6-svg qt6-wayland
+         wayland openssl hicolor-icon-theme)
+makedepends=(cmake ninja wayland-protocols)
+optdepends=('chromium-widevine: contenido protegido (Netflix, Spotify...)'
+            'qt6-translations: textos de Qt en español')
+provides=(mitis-bin)
+conflicts=(mitis-bin mitis-git)
+replaces=(mitis-bin)
+source=("mitis-$_mitis.tar.gz::$url/archive/refs/tags/v$_mitis.tar.gz")
+# Sin suma fija: el paquete que publica el repo [amatista] va firmado
+sha256sums=('SKIP')
+options=(!debug)
+
+build() {
+  # CMAKE_BUILD_TYPE=None: mandan los CFLAGS/CXXFLAGS de makepkg.conf
+  cmake -S "mitis-$_mitis" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  local s="mitis-$_mitis"
+  # CMake genera «Mitis»; el comando va en minúsculas (Super+B, enlaces)
+  install -Dm755 build/bin/Mitis "$pkgdir/usr/bin/mitis"
+  install -Dm644 "$s/assets/dictionaries/es.bdic" \
+    "$pkgdir/usr/share/mitis/qtwebengine_dictionaries/es.bdic"
+  install -Dm644 "$s/packaging/linux/mitis.desktop" "$pkgdir/usr/share/applications/mitis.desktop"
+  install -Dm644 "$s/packaging/linux/mitis.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/mitis.svg"
+  install -Dm644 "$s/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  cp -r --no-preserve=ownership "$s/licencias/." "$pkgdir/usr/share/licenses/$pkgname/"
+}

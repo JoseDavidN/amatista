@@ -93,18 +93,15 @@ construir() {
 
 touch "$TRABAJO/inicio"
 
-# Paquetes propios: sin comprobar dependencias (dependen unos de otros y del AUR)
+# Paquetes propios: sin comprobar dependencias (dependen unos de otros y del
+# AUR). Mitis se compila: instala sus dependencias (Qt de Arch)
 for d in "$RAIZ"/paquetes/*/; do
   [[ -f $d/PKGBUILD ]] || continue
-  if [[ ${d%/} == */mitis-bin ]]; then
-    # Solo cuando Mitis ya publicó el release de esa versión
-    url=$(cd "$d" && makepkg --printsrcinfo | sed -n 's/^\tsource = [^:]*::\(https:.*\)$/\1/p' | head -n 1)
-    if ! curl -fsIL -o /dev/null "$url"; then
-      aviso "mitis-bin: todavía no existe $url; se omite"
-      continue
-    fi
+  if [[ ${d%/} == */mitis ]]; then
+    construir "$d" -s
+  else
+    construir "$d" -d
   fi
-  construir "$d" -d
 done
 
 # Del AUR, con sus dependencias de compilación
@@ -115,14 +112,26 @@ while read -r p; do
   construir "$TRABAJO/aur/$p" -s
 done < "$RAIZ/paquetes/aur.txt"
 
-if ((${#NUEVOS[@]} == 0)); then
+# Paquetes que ya no existen (sustituidos por otro con replaces=)
+RETIRADOS=(mitis-bin)
+QUITAR=()
+if [[ -f $SALIDA/$BASE.db.tar.gz ]]; then
+  for nombre in "${RETIRADOS[@]}"; do
+    if tar -tzf "$SALIDA/$BASE.db.tar.gz" | grep -qE "^${nombre//+/\\+}-[^-]+-[^-]+/desc$"; then
+      QUITAR+=("$nombre")
+    fi
+  done
+fi
+
+if ((${#NUEVOS[@]} == 0 && ${#QUITAR[@]} == 0)); then
   echo "El repo ya está al día."
   exit 0
 fi
 
 # ---------- Base de datos ----------
 cd "$SALIDA"
-repo-add -q "$BASE.db.tar.gz" "${NUEVOS[@]}"
+((${#NUEVOS[@]} == 0)) || repo-add -q "$BASE.db.tar.gz" "${NUEVOS[@]}"
+((${#QUITAR[@]} == 0)) || repo-remove -q "$BASE.db.tar.gz" "${QUITAR[@]}"
 for b in db files; do
   cp --remove-destination "$BASE.$b.tar.gz" "$BASE.$b"
   firmar "$BASE.$b"
@@ -131,7 +140,7 @@ done
 # ---------- Subir ----------
 subir=()
 for f in "${NUEVOS[@]}"; do subir+=("$f" "$f.sig"); done
-gh release upload "$ETIQUETA" -R "$REPO_GH" --clobber "${subir[@]}"
+((${#subir[@]} == 0)) || gh release upload "$ETIQUETA" -R "$REPO_GH" --clobber "${subir[@]}"
 gh release upload "$ETIQUETA" -R "$REPO_GH" --clobber \
   "$BASE.db" "$BASE.db.sig" "$BASE.files" "$BASE.files.sig"
 
@@ -147,4 +156,14 @@ for i in "${!NOMBRES[@]}"; do
   done
 done
 
-printf 'Publicado: %s\n' "${NUEVOS[@]##*/}"
+# Archivos de los retirados
+for nombre in "${QUITAR[@]}"; do
+  for viejo in "${PUBLICADOS[@]}"; do
+    if [[ $viejo =~ ^${nombre//+/\\+}-[0-9][^-]*-[0-9.]+-(any|x86_64)\.pkg\.tar\.zst(\.sig)?$ ]]; then
+      gh release delete-asset "$ETIQUETA" "$viejo" -R "$REPO_GH" --yes
+    fi
+  done
+done
+
+((${#NUEVOS[@]} == 0)) || printf 'Publicado: %s\n' "${NUEVOS[@]##*/}"
+((${#QUITAR[@]} == 0)) || printf 'Retirado: %s\n' "${QUITAR[@]}"
