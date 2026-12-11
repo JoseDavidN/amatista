@@ -235,8 +235,23 @@ conf_en_linea() {
   echo "$c"
 }
 
+# Llavero de pacman del sistema en vivo: lo prepara pacman-init, que espera a
+# que el reloj se sincronice por internet (time-sync.target). Sin red nunca
+# arranca y pacman no conoce ninguna clave. Se deja de esperar el reloj y,
+# si aun así no queda listo, se prepara aquí
+preparar_llavero() {
+  systemctl is-active -q pacman-init.service && return 0
+  systemctl stop systemd-time-wait-sync.service 2>/dev/null || true
+  if ! timeout 120 systemctl start pacman-init.service; then
+    echo "pacman-init no terminó: llavero preparado a mano"
+    pacman-key --init
+    pacman-key --populate
+  fi
+}
+
 etapa_paquetes() {
   local hw paquetes
+  preparar_llavero
   mapfile -t hw < <(hw_paquetes)
   mapfile -t paquetes < <(paquetes_base)
   paquetes+=(amatista "${hw[@]}")

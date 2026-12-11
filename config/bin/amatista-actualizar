@@ -139,6 +139,8 @@ traer_cambios() {
 # Con paquetes: todo llega con pacman; la configuración la aplica amatista-configurar
 actualizar_paquetes() {
   local fallos=0 drivers m
+  # hardware.sh busca las correcciones en $REPO/sistema/hardware
+  export REPO=/usr/share/amatista
   # shellcheck source=/dev/null
   source /usr/share/amatista/lib/hardware.sh
   paso "Paquetes"
