@@ -105,7 +105,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] **Yazi en lugar de Nautilus**: tema Amatista, vistas previas en kitty, carpetas por
       `xdg-mime`, USB con udiskie. Fuera Nautilus, file-roller, ffmpegthumbnailer y el
       bloqueo de `localsearch`.
-  - [ ] Verificar en el equipo: vistas previas, abrir carpeta desde Captura y Fondos, USB.
+  - [x] Verificado en el equipo: vistas previas, abrir carpeta desde Captura y Fondos, USB.
 
 ### Sistema normalizado (antes de empaquetar)
 
@@ -144,7 +144,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       huellas, nada por revisar; respeta el fondo elegido y qt6ct.conf).
 - [ ] Verificar en el equipo: una actualización real con un archivo editado.
 - [x] Verificar en la máquina virtual: instalación limpia (ISO, con y sin internet).
-- [ ] Verificar en la máquina virtual: actualización posterior (`amatista-actualizar`).
+- [ ] Verificar en la máquina virtual: actualización posterior (`amatista-actualizar`). *Pospuesto: pruebas rigurosas más adelante.*
 
 ### Amatista como distribución (ver PAQUETES.md)
 
@@ -175,7 +175,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] Mitis compilado contra el Qt de Arch (`paquetes/mitis`): el AppImage no trae los
       códecs H.264/AAC. Versión con la de Qt (`0.28.0_qt6.12.1`), workflow diario para
       recompilarlo cuando Arch sube Qt; sustituye y retira `mitis-bin`. Toma sola la última
-      etiqueta `v*` de Mitis (`MITIS_VERSION` la fija).
+      etiqueta `v*` de Mitis (`MITIS_VERSION` la fija). Códecs verificados en el equipo.
 - [x] Migración de la copia de git a paquetes (`paquetes/migrar-a-paquetes.sh`, probada en el
       equipo i5 el 2026-12-10: 9 paquetes firmados, sin archivos alterados ni `.nuevo`): agregar `[amatista]`, instalar `amatista`
       con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,
@@ -186,7 +186,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       `amatista-configurar`. Una instalación desde git se pasa a paquetes.
 - [x] Sin modo git: fuera `amatista-instalar-mitis`, la copia local en `amatista-configurar`
       y `amatista-actualizar` (queda solo el paso a paquetes para un equipo instalado desde git).
-- [ ] Probar `install.sh` en la VM sobre un Arch recién instalado.
+- [ ] Probar `install.sh` en la VM sobre un Arch recién instalado. *Pospuesto.*
 - [x] **3. ISO** (`iso/construir.sh`): perfil `releng` + `iso/`, instalador al iniciar en tty1,
       paleta en la consola y los paquetes del sistema completo dentro (bases de datos y
       paquetes del momento de construirla) para instalar sin internet (~3,5 GB).
@@ -198,7 +198,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] Probado en la VM (UEFI, con internet): instala y arranca en la pantalla de inicio.
 - [x] Probado en la VM: flujo con preguntas (lo hizo el usuario) e instalación sin internet
       (corregido: el llavero de pacman de la ISO esperaba a sincronizar el reloj por internet).
-- [ ] Probar en la VM: arranque por BIOS (sin UEFI).
+- [ ] Probar en la VM: arranque por BIOS (sin UEFI). *Pospuesto.*
 - [x] `/etc/os-release` de Amatista (`ID=amatista`, `ID_LIKE=arch`) desde `amatista-sistema`.
 
 ### Barra completa
