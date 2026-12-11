@@ -10,7 +10,7 @@ pkgrel=1
 pkgdesc="Valores por defecto del sistema para Amatista"
 arch=(any)
 url="https://github.com/JoseDavidN/amatista"
-license=(unknown)
+license=(GPL-3.0-only)
 depends=(glib2 git libsecret gnome-keyring gcr-4 bluez upower adw-gtk-theme)
 install=amatista-sistema.install
 

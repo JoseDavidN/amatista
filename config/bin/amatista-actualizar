@@ -11,19 +11,27 @@
 #                                   ERROR|amatista                    no se pudo consultar
 #   amatista-actualizar revisar     resuelve los .nuevo: tu archivo contra el de Amatista
 #
-# Con el paquete amatista-escritorio (repo [amatista]) Amatista llega con
-# pacman: actualizar es yay -Syu (o pacman -Syu) + amatista-configurar, y
-# "comprobar" solo cuenta los .nuevo (los paquetes los lista la barra como
-# los de Arch). En un equipo instalado con la versión anterior (copia de git
-# en ~/.local/share/amatista) trae los cambios y lo pasa a paquetes.
+# Amatista llega con pacman (repo [amatista]): actualizar es yay -Syu (o
+# pacman -Syu) + amatista-configurar, y "comprobar" solo cuenta los .nuevo
+# (los paquetes los lista la barra como los de Arch).
 # ==========================================================
 set -uo pipefail
 
-COPIA="${AMATISTA_COPIA:-$HOME/.local/share/amatista}"
-URL="https://github.com/JoseDavidN/amatista.git"
+REPO=/usr/share/amatista
+export REPO
 ESTADO="$HOME/.local/state/amatista"
-PAQUETES=0
-pacman -Qq amatista-escritorio >/dev/null 2>&1 && [[ -d /usr/share/amatista/config ]] && PAQUETES=1
+
+# Equipo instalado con la versión anterior (copia de git): su
+# amatista-actualizar viejo trae este de la copia y aquí se pasa a paquetes
+COPIA="$HOME/.local/share/amatista"
+if ! pacman -Qq amatista-escritorio >/dev/null 2>&1; then
+  if [[ ${1:-actualizar} == actualizar && -f $COPIA/paquetes/migrar-a-paquetes.sh ]]; then
+    printf '\n\033[38;2;185;140;255m==> Amatista ahora se instala con paquetes\033[0m\n'
+    exec bash "$COPIA/paquetes/migrar-a-paquetes.sh"
+  fi
+  echo "Amatista no está instalado (falta el paquete amatista-escritorio)." >&2
+  exit 1
+fi
 
 morado() { printf '\033[38;2;185;140;255m%s\033[0m\n' "$*"; }
 tenue()  { printf '\033[38;2;160;140;192m%s\033[0m\n' "$*"; }
@@ -45,19 +53,6 @@ avisar_barra() { qs -c escritorio ipc call actualizaciones comprobar >/dev/null 
 comprobar() {
   export LC_ALL=C
   local n=0 r
-  if ((PAQUETES)); then
-    :
-  elif [[ ! -d "$COPIA/.git" ]]; then
-    echo "M|Amatista|sin copia local|descargar|1"
-  elif ! timeout 60 git -C "$COPIA" fetch -q origin main 2>/dev/null; then
-    echo "ERROR|amatista"
-  else
-    n=$(git -C "$COPIA" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)
-    if ((n > 0)); then
-      echo "M|Amatista|$(git -C "$COPIA" rev-parse --short HEAD)|$(git -C "$COPIA" rev-parse --short origin/main)|$n"
-    fi
-  fi
-  n=0
   if [[ -f "$ESTADO/pendientes" ]]; then
     while IFS= read -r r; do [[ -n $r && -e "$r.nuevo" ]] && n=$((n + 1)); done < "$ESTADO/pendientes"
   fi
@@ -67,7 +62,6 @@ comprobar() {
 
 # ---------- revisar ----------
 revisar() {
-  if ((PAQUETES)); then export REPO=/usr/share/amatista; else export REPO="$COPIA"; fi
   # shellcheck source=/dev/null
   source "$REPO/lib/sincronizar.sh"
   local r opcion lista
@@ -105,44 +99,11 @@ revisar() {
 }
 
 # ---------- actualizar ----------
-# Primera parte: traer los cambios. Luego se vuelve a ejecutar con la versión
-# nueva de este script, para que la actualización siga sus propias reglas.
-traer_cambios() {
-  local viejo=""
-  paso "Amatista"
-  if [[ ! -d "$COPIA/.git" ]]; then
-    echo "Descargando Amatista en ${COPIA/#$HOME/\~}..."
-    mkdir -p "$(dirname "$COPIA")"
-    git clone -q --branch main "$URL" "$COPIA" || { error "No se pudo descargar Amatista."; exit 1; }
-  else
-    if [[ -n $(git -C "$COPIA" status --porcelain) ]]; then
-      error "La copia local tiene cambios sin guardar: ${COPIA/#$HOME/\~}"
-      error "Revísalos con git status; no se tocó nada."
-      exit 1
-    fi
-    git -C "$COPIA" fetch -q origin main || { error "No se pudo consultar GitHub."; exit 1; }
-    viejo=$(git -C "$COPIA" rev-parse HEAD)
-    if [[ $viejo == "$(git -C "$COPIA" rev-parse origin/main)" ]]; then
-      echo "Amatista ya está al día ($(git -C "$COPIA" rev-parse --short HEAD))."
-    else
-      echo "Cambios nuevos:"
-      git -C "$COPIA" log --oneline --no-decorate "$viejo..origin/main" | sed 's/^/  /'
-      if ! git -C "$COPIA" merge -q --ff-only origin/main; then
-        error "La copia local se separó de main; no se tocó nada."
-        exit 1
-      fi
-    fi
-  fi
-  exec env AMATISTA_REEJECUTADO=1 AMATISTA_VIEJO="$viejo" bash "$COPIA/config/bin/amatista-actualizar"
-}
-
-# Con paquetes: todo llega con pacman; la configuración la aplica amatista-configurar
-actualizar_paquetes() {
+# Todo llega con pacman; la configuración la aplica amatista-configurar
+actualizar() {
   local fallos=0 drivers m
-  # hardware.sh busca las correcciones en $REPO/sistema/hardware
-  export REPO=/usr/share/amatista
   # shellcheck source=/dev/null
-  source /usr/share/amatista/lib/hardware.sh
+  source "$REPO/lib/hardware.sh"
   paso "Paquetes"
   # Controladores que necesita este equipo (por si Amatista agregó alguno)
   mapfile -t drivers < <(hw_paquetes)
@@ -160,7 +121,7 @@ actualizar_paquetes() {
 
   echo
   # shellcheck source=/dev/null
-  source /usr/share/amatista/lib/sincronizar.sh
+  source "$REPO/lib/sincronizar.sh"
   mapfile -t m < <(pendientes_listar)
   if ((${#m[@]})); then
     morado "Archivos que editaste y Amatista cambió (la versión nueva quedó como .nuevo):"
@@ -170,20 +131,10 @@ actualizar_paquetes() {
   if ((fallos)); then
     error "Actualización terminada con $fallos problema(s)."
   else
-    morado "Amatista está al día ($(</usr/share/amatista/version))."
+    morado "Amatista está al día ($(<"$REPO/version"))."
   fi
   avisar_barra
   ((fallos == 0))
-}
-
-actualizar() {
-  ((PAQUETES)) && { actualizar_paquetes; return; }
-  [[ -n ${AMATISTA_REEJECUTADO:-} ]] || traer_cambios
-  # Instalación desde git: Amatista ahora se instala con paquetes, así que la
-  # actualización es pasar a ellos (paquetes/migrar-a-paquetes.sh)
-  paso "Amatista ahora se instala con paquetes"
-  tenue "Se agrega el repo [amatista] y se instalan sus paquetes; tu configuración se conserva."
-  exec bash "$COPIA/paquetes/migrar-a-paquetes.sh"
 }
 
 case "${1:-}" in

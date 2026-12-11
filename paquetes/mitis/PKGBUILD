@@ -6,16 +6,21 @@
 # La versión lleva la de Qt con la que se compiló (0.28.0_qt6.12.1): Mitis
 # usa una parte privada de Qt (GuiPrivate), así que cuando Arch sube Qt el
 # workflow lo vuelve a compilar y pacman lo ve como una versión nueva.
-# Para una versión nueva de Mitis basta con cambiar _mitis (su etiqueta v*).
+#
+# La versión de Mitis es la última etiqueta v* de su repositorio: al publicar
+# una, el workflow diario (o uno a mano) la compila sola. Sin red, o con
+# MITIS_VERSION=x.y.z en el entorno, se usa esa.
 pkgname=mitis
-_mitis=0.28.0
+url="https://github.com/JoseDavidN/mitis"
+_mitis=${MITIS_VERSION:-$(git ls-remote --tags --refs "$url.git" 'v*' 2>/dev/null |
+  sed -n 's|.*refs/tags/v\([0-9][0-9.]*\)$|\1|p' | sort -V | tail -n 1)}
+_mitis=${_mitis:-0.28.0}
 _qt=$( (pacman -Si qt6-base 2>/dev/null || pacman -Qi qt6-base 2>/dev/null) |
   sed -n 's/^\(Version\|Versión\) *: \([0-9.]*\).*/\2/p' | head -n 1)
 pkgver=${_mitis}_qt${_qt:-0}
 pkgrel=1
 pkgdesc="Navegador web ligero con interfaz propia"
 arch=(x86_64)
-url="https://github.com/JoseDavidN/mitis"
 license=(GPL-3.0-only)
 # Misma versión menor de Qt con la que se compiló (parte privada de Qt)
 depends=("qt6-base>=$_qt" "qt6-base<${_qt%.*}.99"

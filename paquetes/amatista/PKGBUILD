@@ -14,7 +14,7 @@ pkgrel=1
 pkgdesc="Amatista: escritorio sobre Arch Linux con Hyprland y Quickshell"
 arch=(any)
 url="https://github.com/JoseDavidN/amatista"
-license=(unknown)
+license=(GPL-3.0-only)
 depends=(amatista-keyring amatista-escritorio amatista-sistema amatista-greeter amatista-arranque
          amatista-cursor amatista-iconos mitis
          $(_lista "$_raiz/packages/oficiales.txt" "$_raiz/packages/aur.txt"))

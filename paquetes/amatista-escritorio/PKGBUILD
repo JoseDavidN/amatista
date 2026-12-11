@@ -13,7 +13,7 @@ pkgrel=1
 pkgdesc="Escritorio de Amatista: configuración, scripts y fondos"
 arch=(any)
 url="https://github.com/JoseDavidN/amatista"
-license=(unknown)
+license=(GPL-3.0-only CC-BY-SA-4.0)
 depends=(bash git xdg-user-dirs hyprland quickshell kitty yazi neovim)
 install=amatista-escritorio.install
 
@@ -37,9 +37,8 @@ package() {
   install -Dm644 -t "$pkgdir/usr/share/backgrounds/amatista" "$_raiz"/assets/amatista*.png
   ln -s ../backgrounds/amatista "$d/assets"
 
-  # Scripts (Mitis va en su propio paquete, mitis-bin)
+  # Scripts
   for f in "$_raiz"/config/bin/amatista-*; do
-    [[ ${f##*/} == amatista-instalar-mitis ]] && continue
     install -Dm755 "$f" "$pkgdir/usr/bin/${f##*/}"
   done
 

@@ -10,18 +10,12 @@
 #
 # No necesita sesión gráfica ni D-Bus: la ISO lo ejecuta como el usuario
 # nuevo dentro del chroot. Toma la configuración de /usr/share/amatista
-# (paquete amatista-escritorio) o, sin el paquete, de la copia local del
-# repo (~/.local/share/amatista). AMATISTA_FUENTE elige otra carpeta.
+# (paquete amatista-escritorio); AMATISTA_FUENTE elige otra carpeta (una
+# copia del repo, para probar).
 # ==========================================================
 set -euo pipefail
 
-if [[ -n ${AMATISTA_FUENTE:-} ]]; then
-  REPO=$AMATISTA_FUENTE
-elif [[ -d /usr/share/amatista/config ]]; then
-  REPO=/usr/share/amatista
-else
-  REPO=$HOME/.local/share/amatista
-fi
+REPO=${AMATISTA_FUENTE:-/usr/share/amatista}
 export REPO
 if [[ ! -d $REPO/config ]]; then
   echo "No se encontró la configuración de Amatista en $REPO." >&2

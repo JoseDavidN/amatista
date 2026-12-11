@@ -77,7 +77,7 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] Pantallas pequeñas: barra compacta por debajo de 1366 px (reproductor, fecha e IP
       pasan al tooltip), menús nunca más anchos que la pantalla, panel de atajos con
       3, 2 o 1 columna según el espacio.
-- [ ] Subir a GitHub cuando esté listo (pospuesto por decisión del usuario).
+- [x] Subido a GitHub.
 
 ## Pendientes de verificación
 
@@ -143,7 +143,8 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] Verificar en el equipo: primera ejecución (adopta la configuración actual: 138
       huellas, nada por revisar; respeta el fondo elegido y qt6ct.conf).
 - [ ] Verificar en el equipo: una actualización real con un archivo editado.
-- [ ] Verificar en la máquina virtual: instalación limpia y actualización posterior.
+- [x] Verificar en la máquina virtual: instalación limpia (ISO, con y sin internet).
+- [ ] Verificar en la máquina virtual: actualización posterior (`amatista-actualizar`).
 
 ### Amatista como distribución (ver PAQUETES.md)
 
@@ -160,8 +161,9 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] Apps predeterminadas del sistema en `sistema/mimeapps.list`
       (`herramientas/construir-mimeapps.sh`); Neovim y Yazi en kitty con `amatista-*.desktop`.
 - [x] Probado en el equipo: instalar los paquetes desde el repo `[amatista]`.
-- [ ] Probado en la VM: instalación limpia con los paquetes.
-- [ ] Licencia de Amatista y de Mitis (los PKGBUILD dicen `unknown`).
+- [x] Probado en la VM: instalación limpia con los paquetes (ISO).
+- [x] Licencia: GPL-3.0 para el código (`LICENSE`) y CC BY-SA 4.0 para el arte; terceros
+      (Bibata, Colloid, fuentes OFL de GRUB) en `licencias/LEEME.md`. Mitis ya era GPL-3.0.
 - [x] **2. Repo `[amatista]`**: `.github/workflows/repo.yml` + `paquetes/publicar.sh`
       compilan lo que cambió (y `chromium-widevine` y `yay-bin` del AUR), firman con la
       clave `8E4180E2…41BFD5` (secretos `GPG_PRIVATE_KEY` y `GPG_PASSPHRASE`) y publican en
@@ -172,7 +174,8 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       firmas verificadas con la clave pública).
 - [x] Mitis compilado contra el Qt de Arch (`paquetes/mitis`): el AppImage no trae los
       códecs H.264/AAC. Versión con la de Qt (`0.28.0_qt6.12.1`), workflow diario para
-      recompilarlo cuando Arch sube Qt; sustituye y retira `mitis-bin`.
+      recompilarlo cuando Arch sube Qt; sustituye y retira `mitis-bin`. Toma sola la última
+      etiqueta `v*` de Mitis (`MITIS_VERSION` la fija).
 - [x] Migración de la copia de git a paquetes (`paquetes/migrar-a-paquetes.sh`, probada en el
       equipo i5 el 2026-12-10: 9 paquetes firmados, sin archivos alterados ni `.nuevo`): agregar `[amatista]`, instalar `amatista`
       con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,
@@ -181,6 +184,8 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [x] `install.sh` sobre un Arch existente: etapas 01 repo y clave (`lib/repo.sh`), 02
       metapaquete + controladores + `yay-bin`, 03 correcciones de hardware, 04
       `amatista-configurar`. Una instalación desde git se pasa a paquetes.
+- [x] Sin modo git: fuera `amatista-instalar-mitis`, la copia local en `amatista-configurar`
+      y `amatista-actualizar` (queda solo el paso a paquetes para un equipo instalado desde git).
 - [ ] Probar `install.sh` en la VM sobre un Arch recién instalado.
 - [x] **3. ISO** (`iso/construir.sh`): perfil `releng` + `iso/`, instalador al iniciar en tty1,
       paleta en la consola y los paquetes del sistema completo dentro (bases de datos y
@@ -191,7 +196,9 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       snap-pac, grub-btrfs, usuario con sudo y `amatista-configurar`. Sin preguntas con
       `AMATISTA_RESPUESTAS` (pruebas).
 - [x] Probado en la VM (UEFI, con internet): instala y arranca en la pantalla de inicio.
-- [ ] Probar en la VM: flujo con preguntas, instalación sin internet y arranque por BIOS.
+- [x] Probado en la VM: flujo con preguntas (lo hizo el usuario) e instalación sin internet
+      (corregido: el llavero de pacman de la ISO esperaba a sincronizar el reloj por internet).
+- [ ] Probar en la VM: arranque por BIOS (sin UEFI).
 - [x] `/etc/os-release` de Amatista (`ID=amatista`, `ID_LIKE=arch`) desde `amatista-sistema`.
 
 ### Barra completa

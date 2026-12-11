@@ -10,7 +10,7 @@ pkgrel=1
 pkgdesc="Clave con la que se firman los paquetes de Amatista"
 arch=(any)
 url="https://github.com/JoseDavidN/amatista"
-license=(unknown)
+license=(GPL-3.0-only)
 depends=(pacman)
 install=amatista-keyring.install
 
