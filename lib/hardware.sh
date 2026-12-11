@@ -112,7 +112,7 @@ hw_correcciones() {
 # Paquetes extra según el hardware detectado: solo lo que este equipo usa
 hw_paquetes() {
   # Microcódigo del procesador (correcciones de seguridad y estabilidad).
-  # GRUB lo carga solo al regenerar su menú (etapa 06).
+  # GRUB lo carga solo al regenerar su menú (al instalar amatista-arranque).
   case "$(hw_cpu_fabricante)" in
     intel) echo intel-ucode ;;
     amd)   echo amd-ucode ;;

@@ -6,9 +6,11 @@
 #   ./install.sh --demo   ver la interfaz con etapas simuladas (no instala nada)
 #   ./install.sh --automatico   sin preguntas ni reinicio (pruebas en máquina virtual)
 #
-# Detecta el hardware solo (touchpad, batería, video, correcciones de audio),
-# muestra las etapas en vivo y guarda todo en un registro. Al terminar, la
-# carpeta del repo se puede borrar: todo queda copiado en el sistema.
+# Instala Amatista sobre un Arch ya instalado, con los paquetes del repo
+# [amatista] (paquetes firmados; se actualizan con pacman como el resto del
+# sistema). Detecta el hardware solo (touchpad, batería, video, correcciones
+# de audio), muestra las etapas en vivo y guarda todo en un registro. Al
+# terminar, la carpeta del repo se puede borrar.
 # ==========================================================
 set -uo pipefail
 
@@ -21,14 +23,12 @@ case "${1:-}" in
 esac
 
 # Etapas: script y título que se muestra
-ETAPAS_SCRIPT=(01-aur 02-paquetes 03-configuracion 04-servicios 05-inicio-sesion 06-tema-arranque)
+ETAPAS_SCRIPT=(01-repo 02-paquetes 03-hardware 04-configuracion)
 ETAPAS_TITULO=(
-  "Preparando el AUR (yay)"
-  "Instalando paquetes"
-  "Copiando la configuración"
-  "Activando servicios"
-  "Pantalla de inicio de sesión"
-  "Tema de arranque (GRUB, Plymouth y consola)"
+  "Repo de Amatista y su clave"
+  "Instalando Amatista y los controladores"
+  "Correcciones de hardware"
+  "Configuración de tu usuario"
 )
 ETAPAS_ESTADO=()
 for _ in "${ETAPAS_SCRIPT[@]}"; do ETAPAS_ESTADO+=(pendiente); done
@@ -42,6 +42,11 @@ salir() { printf '\n  %s\n\n' "$1" >&2; exit 1; }
 
 [[ -f /etc/arch-release ]] || salir "Amatista solo se instala sobre Arch Linux."
 [[ $EUID -ne 0 ]]          || salir "Ejecútalo como tu usuario, no como root (pedirá la contraseña)."
+# Instalado con la versión anterior (copia de git): se pasa a paquetes
+if ((!DEMO)) && [[ -d $HOME/.local/share/amatista/.git ]] && ! pacman -Qq amatista-escritorio &>/dev/null; then
+  salir "Este equipo tiene Amatista instalado desde git. Para pasarlo a paquetes:
+  bash $REPO/paquetes/migrar-a-paquetes.sh"
+fi
 
 if ((DEMO)); then
   REGISTROS="${XDG_RUNTIME_DIR:-/tmp}/amatista-demo"
@@ -98,7 +103,7 @@ caja "$(gum style --foreground "$ACENTO" --bold 'Se instalará')" "" \
   "· Hyprland con la barra, menús, notificaciones y bloqueo de Quickshell" \
   "· Tema Amatista en GTK, Qt, terminal, cursor, iconos y apps" \
   "· Inicio de sesión gráfico, y GRUB, Plymouth y consola con el tema" \
-  "· Actualizaciones desde la barra o con amatista-actualizar" \
+  "· Paquetes firmados del repo [amatista]: se actualizan con el sistema" \
   "" \
   "$(gum style --foreground "$TENUE" "Tu configuración actual se respalda (.respaldo-FECHA).")"
 echo
@@ -199,7 +204,7 @@ else
     "Al reiniciar entrarás a la pantalla de inicio de sesión." \
     "Super + A muestra todos los atajos de teclado." \
     "" \
-    "$(gum style --foreground "$TENUE" "La carpeta del repo ya se puede borrar.")" \
+    "$(gum style --foreground "$TENUE" "La carpeta del repo ya se puede borrar (Amatista se actualiza con pacman).")" \
     "$(gum style --foreground "$TENUE" "Registro: $REGISTRO")"
 fi
 echo

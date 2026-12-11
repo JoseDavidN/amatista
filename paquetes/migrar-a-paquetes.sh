@@ -23,9 +23,8 @@
 # ==========================================================
 set -euo pipefail
 
-SERVIDOR="https://github.com/JoseDavidN/amatista/releases/download/repo"
-HUELLA=8E4180E2AB676D3FB92F87E814C5DA047241BFD5
-CLAVE_URL="https://raw.githubusercontent.com/JoseDavidN/amatista/main/paquetes/amatista-keyring/amatista.asc"
+# shellcheck source=../lib/repo.sh
+source "$(dirname "$(readlink -f "$0")")/../lib/repo.sh"
 
 morado() { printf '\033[38;2;185;140;255m%s\033[0m\n' "$*"; }
 error()  { printf '\033[38;2;255;122;154m%s\033[0m\n' "$*" >&2; }
@@ -35,42 +34,13 @@ paso()   { echo; morado "==> $*"; }
 
 # Antes de tocar nada: el repo debe tener todo lo que pide el metapaquete
 paso "Comprobando el repo [amatista]"
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-curl -fsSL "$SERVIDOR/amatista.db" -o "$tmp/amatista.db"
-for p in amatista amatista-keyring amatista-escritorio amatista-sistema amatista-greeter \
-         amatista-arranque amatista-cursor amatista-iconos mitis-bin; do
-  if ! tar -tzf "$tmp/amatista.db" | grep -qE "^$p-[0-9][^/]*/$"; then
-    error "Falta $p en el repo; no se tocó nada."
-    exit 1
-  fi
-done
+repo_completo || { error "No se tocó nada."; exit 1; }
 echo "Repo completo."
 
 # ---------- 1. Repo y clave ----------
-paso "Clave del repo"
-if sudo pacman-key --list-keys "$HUELLA" >/dev/null 2>&1; then
-  echo "Ya está en pacman."
-else
-  curl -fsSL "$CLAVE_URL" -o "$tmp/amatista.asc"
-  # Solo se acepta si es exactamente la clave esperada
-  if ! gpg --show-keys --with-colons "$tmp/amatista.asc" | grep -q "^fpr:::::::::$HUELLA:"; then
-    error "La clave descargada no es la de Amatista; no se tocó nada."
-    exit 1
-  fi
-  sudo pacman-key --add "$tmp/amatista.asc"
-  sudo pacman-key --lsign-key "$HUELLA"
-fi
-
-paso "Repo [amatista] en /etc/pacman.conf"
-if grep -q '^\[amatista\]' /etc/pacman.conf; then
-  echo "Ya está."
-else
-  sudo cp -n /etc/pacman.conf /etc/pacman.conf.antes-de-amatista
-  printf '\n# Amatista (paquetes firmados, https://github.com/JoseDavidN/amatista)\n[amatista]\nSigLevel = Required DatabaseRequired\nServer = %s\n' "$SERVIDOR" \
-    | sudo tee -a /etc/pacman.conf >/dev/null
-  echo "Agregado (respaldo en /etc/pacman.conf.antes-de-amatista)."
-fi
+paso "Repo [amatista] y su clave"
+repo_clave || { error "No se pudo agregar la clave; no se tocó nada más."; exit 1; }
+repo_pacman_conf
 
 # ---------- 2. Paquetes ----------
 paso "Instalando Amatista"

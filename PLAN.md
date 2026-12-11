@@ -176,8 +176,10 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,
       temas de GRUB y Plymouth, `/etc/greetd`, `/etc/amatista`, consola), quitar la copia
       local y el Mitis de `~/.local/share/mitis`.
-- [ ] `install.sh` sobre un Arch existente: `[amatista]` + metapaquete + controladores +
-      `amatista-configurar`.
+- [x] `install.sh` sobre un Arch existente: etapas 01 repo y clave (`lib/repo.sh`), 02
+      metapaquete + controladores + `yay-bin`, 03 correcciones de hardware, 04
+      `amatista-configurar`. Una instalación desde git se pasa a paquetes.
+- [ ] Probar `install.sh` en la VM sobre un Arch recién instalado.
 - [ ] **3. ISO** (archiso, perfil basado en `releng`).
 - [ ] **4. Instalador** (gum, particionado fijo con Btrfs, snapper, zram).
 

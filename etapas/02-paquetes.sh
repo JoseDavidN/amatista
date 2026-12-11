@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
+# Amatista completo (metapaquete) y lo que pide este equipo: controladores de
+# video, microcódigo, energía... (lib/hardware.sh). Los paquetes de Amatista
+# configuran el sistema al instalarse: servicios, inicio de sesión (greetd),
+# tema de arranque (GRUB, Plymouth y consola), apps predeterminadas y tema GTK.
 set -euo pipefail
 source "$REPO/lib/hardware.sh"
-
-leer_lista() { grep -vE '^\s*(#|$)' "$1" || true; }
 
 # Reintenta hasta 3 veces: un servidor lento o un corte de red a mitad de la
 # descarga no debe detener la instalación (lo ya descargado queda en caché)
@@ -16,14 +18,10 @@ reintentar() {
   return 1
 }
 
-mapfile -t OFICIALES < <(leer_lista "$REPO/packages/oficiales.txt")
-mapfile -t AUR < <(leer_lista "$REPO/packages/aur.txt")
-# Paquetes según el hardware detectado (drivers de video, energía, correcciones)
-mapfile -t -O "${#OFICIALES[@]}" OFICIALES < <(hw_paquetes)
+mapfile -t PAQUETES < <(hw_paquetes)
+PAQUETES=(amatista base-devel "${PAQUETES[@]}")
+# yay (paquetes del AUR): ya compilado en el repo [amatista]
+command -v yay >/dev/null || PAQUETES+=(yay-bin)
 
-echo "Paquetes oficiales: ${#OFICIALES[@]} · AUR: ${#AUR[@]}"
-reintentar sudo pacman -Syu --needed --noconfirm "${OFICIALES[@]}"
-
-if ((${#AUR[@]})); then
-  reintentar yay -S --needed --noconfirm --answerdiff None --answerclean None "${AUR[@]}"
-fi
+echo "Paquetes: ${PAQUETES[*]}"
+reintentar sudo pacman -Syu --needed --noconfirm "${PAQUETES[@]}"

@@ -2,10 +2,9 @@
 # ==========================================================
 # Actualiza Amatista y el sistema
 #
-#   amatista-actualizar             trae los cambios de Amatista (rama main),
-#                                   actualiza Arch y el AUR e instala los paquetes
-#                                   nuevos, aplica la configuración (estilo .pacnew),
-#                                   repite las etapas afectadas y corre las migraciones
+#   amatista-actualizar             actualiza Arch, el AUR y Amatista (yay -Syu) y
+#                                   aplica la configuración (estilo .pacnew) y las
+#                                   migraciones con amatista-configurar
 #   amatista-actualizar comprobar   para la barra (no cambia nada):
 #                                   M|Amatista|actual|nueva|cambios   hay versión nueva
 #                                   N|cantidad                        archivos .nuevo por revisar
@@ -15,8 +14,8 @@
 # Con el paquete amatista-escritorio (repo [amatista]) Amatista llega con
 # pacman: actualizar es yay -Syu (o pacman -Syu) + amatista-configurar, y
 # "comprobar" solo cuenta los .nuevo (los paquetes los lista la barra como
-# los de Arch). Sin el paquete usa la copia local del repo:
-# ~/.local/share/amatista (si falta, se descarga).
+# los de Arch). En un equipo instalado con la versión anterior (copia de git
+# en ~/.local/share/amatista) trae los cambios y lo pasa a paquetes.
 # ==========================================================
 set -uo pipefail
 
@@ -178,73 +177,11 @@ actualizar_paquetes() {
 actualizar() {
   ((PAQUETES)) && { actualizar_paquetes; return; }
   [[ -n ${AMATISTA_REEJECUTADO:-} ]] || traer_cambios
-
-  export REPO="$COPIA"
-  local viejo="${AMATISTA_VIEJO:-}" cambios="" fallos=0 m
-  # shellcheck source=/dev/null
-  source "$REPO/lib/hardware.sh"
-  # shellcheck source=/dev/null
-  source "$REPO/lib/sincronizar.sh"
-  # shellcheck source=/dev/null
-  source "$REPO/lib/actualizacion.sh"
-  FONDOS="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/wallpaper"
-  export FONDOS
-
-  # Paquetes: actualiza todo e instala los que Amatista agregó a sus listas
-  paso "Paquetes"
-  local oficiales aur
-  mapfile -t oficiales < <(grep -vhE '^\s*(#|$)' "$REPO/packages/oficiales.txt"; hw_paquetes)
-  mapfile -t aur < <(grep -vhE '^\s*(#|$)' "$REPO/packages/aur.txt" 2>/dev/null)
-  if command -v yay >/dev/null; then
-    yay -Syu --needed "${oficiales[@]}" "${aur[@]}" || { error "Los paquetes no se actualizaron."; fallos=$((fallos + 1)); }
-  else
-    sudo pacman -Syu --needed "${oficiales[@]}" || { error "Los paquetes no se actualizaron."; fallos=$((fallos + 1)); }
-  fi
-
-  paso "Configuración"
-  sincronizar_configuracion actualizar | grep -vE '^(copiado|actualizado):' || true
-
-  # Etapas del instalador que tocan el sistema: se repiten solo si cambió lo suyo
-  [[ -n $viejo ]] && cambios=$(git -C "$REPO" diff --name-only "$viejo" HEAD)
-  toca() { grep -qE "$1" <<<"$cambios"; }
-  repetir_etapa() {
-    paso "$2"
-    bash "$REPO/etapas/$1.sh" || { error "Falló la etapa $1."; fallos=$((fallos + 1)); }
-  }
-  toca '^(etapas/04-|sistema/hardware/)' && repetir_etapa 04-servicios "Servicios"
-  toca '^(etapas/05-|sistema/(greetd|pam)/|config/quickshell/escritorio/Comun/|assets/amatista\.png$)' \
-    && repetir_etapa 05-inicio-sesion "Pantalla de inicio de sesión"
-  toca '^(etapas/06-|sistema/(grub|plymouth|consola)/)' && repetir_etapa 06-tema-arranque "Tema de arranque"
-  if toca '^assets/cursor/'; then
-    paso "Cursor"
-    sudo rm -rf /usr/share/icons/Amatista
-    sudo cp -r "$REPO/assets/cursor/Amatista" /usr/share/icons/Amatista
-    sudo chmod -R a+rX /usr/share/icons/Amatista
-  fi
-
-  if [[ -n $(migraciones_pendientes) ]]; then
-    paso "Migraciones"
-    migraciones_ejecutar || fallos=$((fallos + 1))
-  fi
-
-  # Recargar lo que está corriendo (Quickshell se recarga solo al cambiar sus archivos)
-  systemctl --user daemon-reload 2>/dev/null || true
-  [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && hyprctl reload >/dev/null 2>&1
-
-  echo
-  mapfile -t m < <(pendientes_listar)
-  if ((${#m[@]})); then
-    morado "Archivos que editaste y Amatista cambió (la versión nueva quedó como .nuevo):"
-    printf '  %s\n' "${m[@]/#$HOME/\~}"
-    tenue "Revísalos con: amatista-actualizar revisar"
-  fi
-  if ((fallos)); then
-    error "Actualización terminada con $fallos problema(s)."
-  else
-    morado "Amatista está al día ($(git -C "$REPO" rev-parse --short HEAD))."
-  fi
-  avisar_barra
-  ((fallos == 0))
+  # Instalación desde git: Amatista ahora se instala con paquetes, así que la
+  # actualización es pasar a ellos (paquetes/migrar-a-paquetes.sh)
+  paso "Amatista ahora se instala con paquetes"
+  tenue "Se agrega el repo [amatista] y se instalan sus paquetes; tu configuración se conserva."
+  exec bash "$COPIA/paquetes/migrar-a-paquetes.sh"
 }
 
 case "${1:-}" in
