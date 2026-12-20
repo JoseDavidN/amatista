@@ -34,6 +34,7 @@ Fuentes en `paquetes/<nombre>/PKGBUILD`. Toman los archivos del mismo repo (vers
 | `amatista-cursor` | Cursor Amatista en `/usr/share/icons/Amatista` | etapa 03 |
 | `amatista-iconos` | Colloid Purple Dark ya recortado (hoy se clona de GitHub en cada instalación) | etapa 03 |
 | `mitis` | Mitis compilado contra el Qt de Arch (códecs H.264/AAC); sustituyó a `mitis-bin` (AppImage), que no los trae | `instalar-mitis` |
+| `tirion` | Tirion, el visor de Markdown; Yazi abre con él los `.md` | — |
 | `chromium-widevine`, `yay-bin` | Los del AUR que Amatista necesita, recompilados en el repo propio para que la ISO no dependa del AUR | etapa 01 y AUR |
 
 Los **controladores** (Vulkan, VA-API, NVIDIA, microcódigo) **no** son dependencias: los

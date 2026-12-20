@@ -28,3 +28,12 @@ image_quality = 80
 edit = [
 	{ run = "nvim %s", block = true, desc = "Editar con Neovim" },
 ]
+# Markdown: Intro lo abre con Tirion; "O" deja elegir Neovim
+tirion = [
+	{ run = "tirion %s", orphan = true, desc = "Ver con Tirion" },
+]
+
+[open]
+prepend_rules = [
+	{ url = "*.{md,markdown}", use = [ "tirion", "edit", "reveal" ] },
+]

@@ -18,5 +18,7 @@ BUILDDIR=/tmp/amatista/build PKGDEST=/tmp/amatista/paquetes SRCDEST=/tmp/amatist
   que corre cada día, lo recompila cuando Arch sube Qt. Necesita Qt instalado: se compila
   con `makepkg -s` (o en un contenedor `archlinux:base-devel`). Sustituye a `mitis-bin`
   (`replaces=`), que `publicar.sh` retiró del repo (`RETIRADOS`).
+- `tirion` compila la última etiqueta `v*` de Tirion, el visor de Markdown. Como Mitis, se
+  compila con `makepkg -s`; no usa partes privadas de Qt, así que no depende de su versión.
 - `aur.txt`: paquetes del AUR que el repo recompila (`chromium-widevine`, `yay-bin`).
 - Al cambiar las apps predeterminadas: `herramientas/construir-mimeapps.sh`.

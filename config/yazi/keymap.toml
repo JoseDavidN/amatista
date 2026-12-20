@@ -1,0 +1,9 @@
+# ==========================================================
+# Yazi - atajos propios (se suman a los de serie)
+# Ubicacion: ~/.config/yazi/keymap.toml
+# ==========================================================
+
+[mgr]
+prepend_keymap = [
+	{ on = "T", run = "shell --orphan 'tirion .'", desc = "Abrir la carpeta en Tirion" },
+]

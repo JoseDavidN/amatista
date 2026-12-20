@@ -30,3 +30,4 @@ Amatista y con la misma licencia.
 | `sistema/grub/amatista/noto_*.pf2` | Noto Sans, convertida con `grub-mkfont` | OFL-1.1 (`licencias/OFL-1.1.txt`) |
 | `sistema/grub/amatista/jetbrains_*.pf2` | JetBrains Mono Nerd Font, convertida con `grub-mkfont` | OFL-1.1 (`licencias/OFL-1.1.txt`) |
 | Mitis (paquete `mitis`) | github.com/JoseDavidN/mitis | GPL-3.0 |
+| Tirion (paquete `tirion`) | github.com/JoseDavidN/Tirion | GPL-3.0 |

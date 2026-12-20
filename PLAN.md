@@ -176,6 +176,8 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
       códecs H.264/AAC. Versión con la de Qt (`0.28.0_qt6.12.1`), workflow diario para
       recompilarlo cuando Arch sube Qt; sustituye y retira `mitis-bin`. Toma sola la última
       etiqueta `v*` de Mitis (`MITIS_VERSION` la fija). Códecs verificados en el equipo.
+- [x] **Tirion** (`paquetes/tirion`), el visor de Markdown: Yazi abre los `.md` con él y `T`
+      abre la carpeta. Toma sola la última etiqueta `v*` de su repositorio.
 - [x] Migración de la copia de git a paquetes (`paquetes/migrar-a-paquetes.sh`, probada en el
       equipo i5 el 2026-12-10: 9 paquetes firmados, sin archivos alterados ni `.nuevo`): agregar `[amatista]`, instalar `amatista`
       con `--overwrite` sobre lo que copiaba el instalador (`/usr/share/icons/Amatista`,

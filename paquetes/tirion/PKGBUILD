@@ -1,0 +1,45 @@
+# Tirion, el visor de Markdown de Amatista. Yazi abre con él los .md.
+#
+# La versión es la última etiqueta v* de su repositorio: al publicar una, el
+# workflow diario (o uno a mano) la compila sola. Sin red, o con
+# TIRION_VERSION=x.y.z en el entorno, se usa esa.
+pkgname=tirion
+url="https://github.com/JoseDavidN/Tirion"
+_tirion=${TIRION_VERSION:-$(git ls-remote --tags --refs "$url.git" 'v*' 2>/dev/null </dev/null |
+  sed -n 's|.*refs/tags/v\([0-9][0-9.]*\)$|\1|p' | sort -V | tail -n 1)}
+pkgver=${_tirion:-0.1.0}
+pkgrel=1
+pkgdesc="Visor ligero de Markdown"
+arch=(x86_64)
+license=(GPL-3.0-only)
+depends=(qt6-base gcc-libs glibc hicolor-icon-theme)
+makedepends=(cmake ninja rust)
+optdepends=('qt6-wayland: ventana nativa en Wayland'
+            'qt6-svg: imágenes SVG en los documentos')
+conflicts=(tirion-git)
+source=("tirion-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# Sin suma fija: el paquete que publica el repo [amatista] va firmado
+sha256sums=('SKIP')
+# Rust ya se optimiza al enlazarse; el LTO de makepkg no admite su biblioteca
+options=(!debug !lto)
+
+prepare() {
+  cd "Tirion-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  # CMAKE_BUILD_TYPE=None: mandan los CXXFLAGS de makepkg.conf
+  cmake -S "Tirion-$pkgver" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "Tirion-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

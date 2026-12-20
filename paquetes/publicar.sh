@@ -94,10 +94,10 @@ construir() {
 touch "$TRABAJO/inicio"
 
 # Paquetes propios: sin comprobar dependencias (dependen unos de otros y del
-# AUR). Mitis se compila: instala sus dependencias (Qt de Arch)
+# AUR). Mitis y Tirion se compilan: instalan sus dependencias (Qt de Arch)
 for d in "$RAIZ"/paquetes/*/; do
   [[ -f $d/PKGBUILD ]] || continue
-  if [[ ${d%/} == */mitis ]]; then
+  if [[ ${d%/} == */mitis || ${d%/} == */tirion ]]; then
     construir "$d" -s
   else
     construir "$d" -d
