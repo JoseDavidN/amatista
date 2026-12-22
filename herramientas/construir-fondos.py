@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Construye los fondos propios de Amatista (3840x2160): geoda, valle y facetas.
+"""Construye los fondos propios de Amatista (3840x2160): geoda, valle, facetas y
+cristales.
 
 Uso: construir-fondos.py <carpeta>
-     Escribe amatista-{geoda,valle,facetas}.svg en <carpeta>. Para pasarlos a
+     Escribe amatista-{geoda,valle,facetas,cristales}.svg en <carpeta>. Para pasarlos a
      PNG (como los de assets/):
        rsvg-convert amatista-geoda.svg -o geoda.png
        magick geoda.png -strip -define png:compression-level=9 assets/amatista-geoda.png
@@ -312,7 +313,48 @@ def facetas():
     return svg('\n'.join(capas), defs)
 
 
-for nombre, f in [('amatista-geoda', geoda), ('amatista-valle', valle), ('amatista-facetas', facetas)]:
+# -------------------------------------------------------------- Cristales
+def cristales():
+    """Racimos de prismas en las esquinas, sobre un fondo casi liso."""
+    rnd = random.Random(11)
+    fondo = '#17111f'
+    capas = ['<rect width="%d" height="%d" fill="%s"/>' % (W, H, fondo)]
+
+    def cristal(x, y, ang, largo, ancho, k):
+        # Prisma de tres caras visibles con punta tallada; (x, y) es la base
+        s, c = math.sin(ang), math.cos(ang)
+        a, b, h, p = -ancho / 2, ancho / 2, largo * 0.74, ancho * 0.13
+        m1, m2 = -ancho * 0.2, ancho * 0.24
+        caras = [
+            ([(a, 0), (m1, 0), (m1, h * 0.94), (a, h)], 0.13),
+            ([(m1, 0), (m2, 0), (m2, h * 0.9), (m1, h * 0.94)], 0.24),
+            ([(m2, 0), (b, 0), (b, h * 1.02), (m2, h * 0.9)], 0.08),
+            ([(a, h), (m1, h * 0.94), (p, largo)], 0.20),
+            ([(m1, h * 0.94), (m2, h * 0.9), (p, largo)], 0.34),
+            ([(m2, h * 0.9), (b, h * 1.02), (p, largo)], 0.15)]
+        borde = rgb(mezcla(fondo, '#c9a2ff', 0.30 * k))
+        for pts, f in caras:
+            capas.append(poli([(x + u * c + v * s, y + u * s - v * c) for u, v in pts],
+                              rgb(mezcla(fondo, '#a070f0', f * k)),
+                              'stroke="%s" stroke-width="2.4" stroke-linejoin="round"' % borde))
+
+    def racimo(x, y, giro, n, talla, k):
+        c = [(rnd.uniform(-1, 1), rnd.random()) for _ in range(n)]
+        # Los laterales primero: el del centro, más alto, queda delante
+        for t, q in sorted(c + [(0.04, 1)], key=lambda e: -abs(e[0])):
+            largo = talla * (1 - 0.55 * abs(t)) * (0.72 + 0.28 * q)
+            cristal(x + t * talla * 0.42 * math.cos(giro), y + t * talla * 0.42 * math.sin(giro),
+                    giro + t * 0.95, largo, largo * 0.24, k)
+
+    racimo(3195, 2250, -0.10, 13, 1200, 1.0)
+    racimo(2340, 2280, 0.06, 7, 495, 0.7)
+    racimo(255, 2265, 0.22, 8, 600, 0.7)
+    racimo(3960, 390, -1.75, 7, 645, 0.55)
+    return svg('\n'.join(capas), '')
+
+
+for nombre, f in [('amatista-geoda', geoda), ('amatista-valle', valle), ('amatista-facetas', facetas),
+                  ('amatista-cristales', cristales)]:
     with open(os.path.join(OUT, nombre + '.svg'), 'w') as fh:
         fh.write(f())
     print(nombre)

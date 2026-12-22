@@ -8,7 +8,8 @@ source "$_raiz/paquetes/version.sh"
 pkgname=amatista-escritorio
 pkgver=$(amatista_version "$_raiz" config lib/hardware.sh lib/sincronizar.sh lib/actualizacion.sh \
   migraciones sistema/hardware assets/amatista.png assets/amatista-geoda.png \
-  assets/amatista-valle.png assets/amatista-facetas.png paquetes/amatista-escritorio)
+  assets/amatista-valle.png assets/amatista-facetas.png \
+  assets/amatista-cristales.png paquetes/amatista-escritorio)
 pkgrel=1
 pkgdesc="Escritorio de Amatista: configuración, scripts y fondos"
 arch=(any)
