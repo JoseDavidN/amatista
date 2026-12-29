@@ -29,6 +29,7 @@ hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd(qs .. "fondos alternar"),    
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(qs .. "portapapeles alternar"), { description = "Escritorio: Historial del portapapeles" })
 -- Ayuda de atajos (Super + A)
 hl.bind(mainMod .. " + A",         hl.dsp.exec_cmd(qs .. "ayuda alternar"),        { description = "Escritorio: Ver atajos de teclado" })
+hl.bind(mainMod .. " + I",         hl.dsp.exec_cmd(qs .. "ajustes alternar ultima"), { description = "Escritorio: Ajustes (audio, discos)" })
 
 -- ---------- Sistema ----------
 hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("amatista-bloquear"),       { description = "Sistema: Bloquear pantalla" })

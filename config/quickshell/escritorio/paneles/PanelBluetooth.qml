@@ -201,9 +201,9 @@ PanelEmergente {
 
         BotonTexto {
             icono: "󰒓"
-            texto: "Más opciones"
+            texto: "Más ajustes"
             onClic: {
-                Quickshell.execDetached(["blueman-manager"]);
+                Quickshell.execDetached(["qs", "-c", "escritorio", "ipc", "call", "ajustes", "abrir", "bluetooth"]);
                 panel.cerrar();
             }
         }

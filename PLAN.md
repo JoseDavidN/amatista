@@ -203,6 +203,40 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 - [ ] Probar en la VM: arranque por BIOS (sin UEFI). *Pospuesto.*
 - [x] `/etc/os-release` de Amatista (`ID=amatista`, `ID_LIKE=arch`) desde `amatista-sistema`.
 
+### Ajustes propios (en lugar de las apps GTK)
+
+- [x] Ventana de Ajustes (`escritorio/ajustes/`, Super + I) con la página **Audio**:
+      salidas y micrófonos (predeterminado, volumen, nivel en vivo), volumen y salida
+      de cada app, perfiles de las tarjetas. pavucontrol eliminado.
+- [x] Página **Discos**: memorias y discos externos (abrir, montar, desmontar, expulsar,
+      espacio libre) y discos del equipo; montaje automático al conectar
+      (`sistema/Automontaje.qml`, `amatista-discos`) y píldora en la barra. udiskie eliminado.
+  - [ ] Verificar con una memoria USB real: se abre sola, avisa, Abrir, Desmontar, Expulsar.
+- [x] Página **Bluetooth**: encender, visible para otros, mis dispositivos (conectar,
+      desconectar, olvidar, batería), buscar y emparejar cercanos. blueman eliminado.
+  - [ ] Verificar en un equipo con Bluetooth (aquí no hay adaptador).
+  - [ ] Emparejar con código (teclados, teléfonos que piden confirmar): no hay agente
+        de BlueZ propio; hoy solo empareja lo que no pide código.
+- [x] Página **Red**: Wi-Fi (encender, conectar con contraseña o a red oculta), cable
+      (estado, IP, DNS, conectar/desconectar) y redes guardadas (conectarse sola,
+      conexión medida, IP manual, DNS propios, olvidar). nm-connection-editor y
+      network-manager-applet eliminados.
+  - [ ] Verificar la Wi-Fi en un portátil (aquí solo hay cable).
+- [x] **VPN** en Ajustes > Red: importar con los complementos que el usuario instale
+      (WireGuard viene incluido; `.ovpn` con networkmanager-openvpn, `.pcf` con -vpnc, el
+      resto probando cada complemento), con los archivos de Descargas y Documentos a un
+      clic; conectar con usuario y contraseña según el complemento (se guardan),
+      conectarse sola, olvidar; aviso si falta el complemento de una VPN guardada.
+      Amatista no instala complementos de VPN.
+  - [ ] Verificar con VPN reales: WireGuard, OpenVPN con usuario, y una de otro complemento.
+  - [ ] OpenConnect y otros que piden sus datos en una ventana propia: hoy se conectan
+        sin campos; falta ver si su ventana de acceso funciona sin nm-applet.
+- [x] **Redes empresariales (802.1X)**: Wi-Fi nueva (PEAP o TTLS, usuario, contraseña,
+      identidad anónima, certificado del sistema con dominio o sin comprobar) y cable
+      con 802.1X en el editor de la conexión guardada.
+  - [ ] Verificar en una red 802.1X real (eduroam o la de una empresa).
+  - [ ] Falta EAP-TLS (con certificado de usuario) y elegir un certificado de CA propio.
+
 ### Barra completa
 
 - [x] 1. Bandeja del sistema (menús con el tema y submenús; solo si hay apps)

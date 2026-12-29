@@ -1,0 +1,25 @@
+module qs.ajustes
+Ajustes 1.0 Ajustes.qml
+PaginaAudio 1.0 PaginaAudio.qml
+singleton ServicioAudio 1.0 ServicioAudio.qml
+Grupo 1.0 Grupo.qml
+Aviso 1.0 Aviso.qml
+Opcion 1.0 Opcion.qml
+MedidorNivel 1.0 MedidorNivel.qml
+FilaDispositivo 1.0 FilaDispositivo.qml
+FilaApp 1.0 FilaApp.qml
+FilaTarjeta 1.0 FilaTarjeta.qml
+PaginaDiscos 1.0 PaginaDiscos.qml
+FilaUnidad 1.0 FilaUnidad.qml
+FilaVolumen 1.0 FilaVolumen.qml
+Campo 1.0 Campo.qml
+FilaInterruptor 1.0 FilaInterruptor.qml
+PaginaBluetooth 1.0 PaginaBluetooth.qml
+singleton ServicioBluetooth 1.0 ServicioBluetooth.qml
+FilaBluetooth 1.0 FilaBluetooth.qml
+PaginaRed 1.0 PaginaRed.qml
+singleton ServicioRed 1.0 ServicioRed.qml
+FilaWifi 1.0 FilaWifi.qml
+FilaConexion 1.0 FilaConexion.qml
+FormEap 1.0 FormEap.qml
+FilaVpn 1.0 FilaVpn.qml

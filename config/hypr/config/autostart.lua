@@ -15,7 +15,5 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
-    -- Memorias USB y discos externos: se montan solos en /run/media/$USER
-    -- y avisan con una notificación
-    hl.exec_cmd("udiskie")
+    -- Las memorias USB las abre el propio escritorio (Automontaje de Quickshell)
 end)

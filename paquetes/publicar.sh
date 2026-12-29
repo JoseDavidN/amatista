@@ -3,7 +3,7 @@
 # Repo pacman [amatista] en el release "repo" de GitHub
 #
 # Compila los paquetes cuya versión aún no está publicada (los de paquetes/
-# y los del AUR de paquetes/aur.txt), los firma, actualiza la base de datos
+# y los del AUR de paquetes/listas/recompilar-aur.txt), los firma, actualiza la base de datos
 # (repo-add) y sube todo al release. Las versiones viejas se borran.
 # En pacman.conf:
 #   [amatista]
@@ -110,7 +110,7 @@ while read -r p; do
   rm -rf "$TRABAJO/aur/$p"
   git clone -q --depth 1 "https://aur.archlinux.org/$p.git" "$TRABAJO/aur/$p"
   construir "$TRABAJO/aur/$p" -s
-done < "$RAIZ/paquetes/aur.txt"
+done < "$RAIZ/paquetes/listas/recompilar-aur.txt"
 
 # Paquetes que ya no existen (sustituidos por otro con replaces=)
 RETIRADOS=(mitis-bin)

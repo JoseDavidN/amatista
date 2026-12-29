@@ -26,7 +26,7 @@ Fuentes en `paquetes/<nombre>/PKGBUILD`. Toman los archivos del mismo repo (vers
 
 | Paquete | Qué instala | Reemplaza a |
 |---|---|---|
-| `amatista` | Metapaquete: depende de los demás y de todo `packages/oficiales.txt` | etapa 02 |
+| `amatista` | Metapaquete: depende de los demás y de todo `paquetes/listas/oficiales.txt` | etapa 02 |
 | `amatista-escritorio` | Plantilla de configuración en `/usr/share/amatista/` (lo que hoy va a `~/.config`), scripts en `/usr/bin/amatista-*`, `amatista-configurar`, `amatista-actualizar`, migraciones, fondos, apps predeterminadas | etapa 03 |
 | `amatista-sistema` | Valores por defecto del sistema: gsettings, apps predeterminadas, terminal, servicios, git con libsecret | etapas 03 y 04 |
 | `amatista-greeter` | Inicio de sesión: configuración propia de greetd (`--config`), líneas de PAM para el llavero, greeter de Quickshell | etapa 05 |

@@ -1,5 +1,5 @@
 // Micrófono o pantalla en uso: solo se ve mientras alguna app los usa
-// Clic: panel de audio de PipeWire (pavucontrol), si es el micrófono
+// Clic: Ajustes > Audio, si es el micrófono
 import QtQuick
 import Quickshell
 import qs.Comun
@@ -17,5 +17,5 @@ Pildora {
     tooltip: [s.microfono ? "Micrófono en uso: " + s.appsMicrofono.join(", ") : "",
               s.pantalla ? "Se está capturando " + s.detallePantalla : ""].filter(t => t).join("\n")
 
-    onClicIzquierdo: if (s.microfono) Quickshell.execDetached(["pavucontrol", "--tab=2"])
+    onClicIzquierdo: if (s.microfono) Quickshell.execDetached(["qs", "-c", "escritorio", "ipc", "call", "ajustes", "abrir", "audio"])
 }

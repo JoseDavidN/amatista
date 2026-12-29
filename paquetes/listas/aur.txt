@@ -1,0 +1,3 @@
+# Paquetes del AUR que el metapaquete "amatista" pide como dependencias.
+# Cada uno debe estar también en recompilar-aur.txt (el repo [amatista] lo compila)
+chromium-widevine

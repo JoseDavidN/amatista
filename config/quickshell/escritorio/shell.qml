@@ -9,7 +9,9 @@
 //   Bloqueo             reemplaza a hyprlock
 //   Inactividad         reemplaza a hypridle
 //   OSD y portapapeles
-//   Ayuda de atajos     Super + F1
+//   Ayuda de atajos     Super + A
+//   Ajustes             Super + I (audio y discos; reemplaza a pavucontrol y udiskie)
+//   Automontaje         abre las memorias USB al conectarlas
 // ==========================================================
 import Quickshell
 import qs.notificaciones
@@ -21,10 +23,12 @@ import qs.osd
 import qs.portapapeles
 import qs.fondos
 import qs.ayuda
+import qs.ajustes
 
 ShellRoot {
     Bloqueo { id: bloqueo }
     Inactividad { bloqueo: bloqueo }
+    Automontaje {}
     Notificaciones {}
     Barra {}
     Lanzador {}
@@ -32,4 +36,5 @@ ShellRoot {
     Portapapeles {}
     SelectorFondos {}
     Ayuda {}
+    Ajustes {}
 }

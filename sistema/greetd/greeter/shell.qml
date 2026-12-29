@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Greetd
+import qs.Comun
 
 ShellRoot {
     id: raiz
@@ -118,7 +119,7 @@ ShellRoot {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "greeter"
             WlrLayershell.keyboardFocus: principal ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-            color: "#2a1f3d"
+            color: Tema.fondo
 
             Superficie {
                 anchors.fill: parent

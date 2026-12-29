@@ -1,7 +1,7 @@
 // ==========================================================
 // Bluetooth (modulo nativo de Quickshell)
 //   Sin conexiones: 󰂯 azul · Conectado: 󰂱 cian + numero de dispositivos
-// Clic: panel de Bluetooth · Derecho: encender / apagar
+// Clic: panel de Bluetooth (con su interruptor) · Derecho: Ajustes > Bluetooth
 // ==========================================================
 import QtQuick
 import Quickshell
@@ -40,5 +40,5 @@ Pildora {
     // El tooltip no hace falta: el panel muestra todo
     tooltip: ""
     onClicIzquierdo: panel.alternar()
-    onClicDerecho: panel.energia(!encendido)
+    onClicDerecho: Quickshell.execDetached(["qs", "-c", "escritorio", "ipc", "call", "ajustes", "abrir", "bluetooth"])
 }

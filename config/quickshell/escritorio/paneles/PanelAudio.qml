@@ -149,9 +149,9 @@ PanelEmergente {
 
         BotonTexto {
             icono: "󰒓"
-            texto: "Ajustes avanzados"
+            texto: "Más ajustes"
             onClic: {
-                Quickshell.execDetached(["pavucontrol"]);
+                Quickshell.execDetached(["qs", "-c", "escritorio", "ipc", "call", "ajustes", "abrir", "audio"]);
                 panel.cerrar();
             }
         }

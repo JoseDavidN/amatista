@@ -1,0 +1,62 @@
+#!/bin/sh
+# ==========================================================
+# Montar, desmontar y expulsar memorias USB y discos externos (udisks2),
+# con un aviso en español. Reemplaza a udiskie.
+# Lo usan Ajustes > Discos y el montaje automático del escritorio
+# (sistema/Automontaje.qml); también sirve desde la terminal.
+#
+#   amatista-discos montar    <dispositivo> [nombre] [--avisar]
+#   amatista-discos desmontar <dispositivo> [nombre]
+#   amatista-discos expulsar  <disco> [nombre]   desmonta todo y lo apaga
+#
+# Montar una memoria no pide contraseña en la sesión activa; un disco del
+# equipo sí (lo pide el agente de polkit).
+# ==========================================================
+set -u
+
+ICONO=drive-removable-media
+
+avisar() { notify-send -a Discos -i "$ICONO" "$@"; }
+
+# Mensaje claro según el error de udisks, y sale
+falla() {
+  case "$2" in
+    *DeviceBusy*|*busy*)  avisar "$1" "Hay archivos abiertos en ella. Ciérralos e inténtalo de nuevo." ;;
+    *NotAuthorized*)      avisar "$1" "No tienes permiso para hacerlo." ;;
+    *)                    avisar "$1" "$2" ;;
+  esac
+  exit 1
+}
+
+accion=${1:-}
+disp=${2:-}
+nombre=${3:-$disp}
+
+case $accion in
+  montar)
+    salida=$(udisksctl mount -b "$disp" 2>&1) || falla "No se pudo abrir $nombre" "$salida"
+    if [ "${4:-}" = --avisar ]; then
+      destino=$(findmnt -no TARGET "$disp" | head -n 1)
+      r=$(avisar -A abrir=Abrir "$nombre ya se puede usar" "Está en $destino")
+      [ "$r" = abrir ] && xdg-open "$destino"
+    fi
+    ;;
+  desmontar)
+    salida=$(udisksctl unmount -b "$disp" 2>&1) || falla "No se pudo cerrar $nombre" "$salida"
+    ;;
+  expulsar)
+    for p in $(lsblk -lnpo PATH,MOUNTPOINT "$disp" | awk 'NF > 1 { print $1 }' | sort -u); do
+      salida=$(udisksctl unmount -b "$p" 2>&1) || falla "No se pudo expulsar $nombre" "$salida"
+    done
+    # Apagarla no siempre se puede (depende del adaptador): ya está desmontada
+    case $disp in
+      /dev/loop*) udisksctl loop-delete -b "$disp" >/dev/null 2>&1 ;;
+      *)          udisksctl power-off -b "$disp" >/dev/null 2>&1 ;;
+    esac
+    avisar "Ya puedes retirar $nombre"
+    ;;
+  *)
+    echo "Uso: amatista-discos montar|desmontar|expulsar <dispositivo> [nombre] [--avisar]" >&2
+    exit 2
+    ;;
+esac

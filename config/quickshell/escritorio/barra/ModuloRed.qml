@@ -4,7 +4,7 @@
 // Avisa si hay conexión pero no Internet, o si falta un portal cautivo
 // Con una VPN activa (Tailscale, WireGuard...) se agrega un escudo
 // La IP, la señal, el router y las VPN van en el tooltip
-// Clic: panel de red · Derecho: editor de conexiones
+// Clic: panel de red · Derecho: Ajustes > Red
 // ==========================================================
 import QtQuick
 import Quickshell
@@ -182,5 +182,5 @@ Pildora {
 
     activa: panel.abierto
     onClicIzquierdo: panel.alternar()
-    onClicDerecho: Quickshell.execDetached(["nm-connection-editor"])
+    onClicDerecho: Quickshell.execDetached(["qs", "-c", "escritorio", "ipc", "call", "ajustes", "abrir", "red"])
 }

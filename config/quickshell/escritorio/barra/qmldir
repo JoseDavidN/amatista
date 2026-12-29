@@ -33,3 +33,4 @@ PanelRespaldos 1.0 PanelRespaldos.qml
 singleton ServicioRespaldos 1.0 ServicioRespaldos.qml
 Capsula 1.0 Capsula.qml
 MarcoPantalla 1.0 MarcoPantalla.qml
+ModuloDiscos 1.0 ModuloDiscos.qml

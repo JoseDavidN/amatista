@@ -38,6 +38,7 @@ Singleton {
     readonly property color naranja: "#ffa477"
     readonly property color durazno: "#e8b48a"
     readonly property color error:   "#ff7a9a"
+    readonly property color verdeProfundo: "#1f7a43"   // verde legible sobre el acento
 
     // ---------- Barra ----------
     readonly property color pildora:        "#34264b"

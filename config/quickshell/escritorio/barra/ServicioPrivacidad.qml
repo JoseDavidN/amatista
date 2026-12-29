@@ -32,8 +32,8 @@ Singleton {
             if (g.state !== PwLinkState.Active) continue;
             const p = g.target.properties || {};
             const n = String(p["application.name"] || g.target.description || g.target.name || "Una aplicación");
-            // El medidor de pavucontrol no graba
-            if (/pavucontrol|control de volumen|volume control/i.test(n + " " + g.target.name)) continue;
+            // Los medidores de nivel (como el de Ajustes > Audio) no graban
+            if (String(p["stream.monitor"]) === "true") continue;
             if (r.indexOf(n) < 0) r.push(n);
         }
         return r;

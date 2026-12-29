@@ -4,7 +4,7 @@ Cambios que una actualización debe hacer **una sola vez** en los equipos que ya
 tienen Amatista, y que no son copiar configuración ni instalar paquetes nuevos.
 Lo demás ya se resuelve solo:
 
-- **Paquetes nuevos** en `packages/*.txt`: son dependencias del metapaquete
+- **Paquetes nuevos** en `paquetes/listas/oficiales.txt` y `aur.txt`: son dependencias del metapaquete
   `amatista`, así que llegan con `pacman -Syu`.
 - **Archivos del sistema** (greeter, tema de arranque, cursor, servicios...): son
   de los paquetes `amatista-*` y se actualizan con ellos (sus `.install` hacen el resto).

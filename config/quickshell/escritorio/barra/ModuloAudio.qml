@@ -1,6 +1,6 @@
 // ==========================================================
 // Volumen (PipeWire nativo)
-// Rueda: +/- 5% · Clic: panel de audio · Derecho: pavucontrol · Central: silenciar
+// Rueda: +/- 5% · Clic: panel de audio · Derecho: Ajustes > Audio · Central: silenciar
 // ==========================================================
 import QtQuick
 import Quickshell
@@ -47,6 +47,6 @@ Pildora {
 
     activa: panel.abierto
     onClicIzquierdo: panel.alternar()
-    onClicDerecho: Quickshell.execDetached(["pavucontrol"])
+    onClicDerecho: Quickshell.execDetached(["qs", "-c", "escritorio", "ipc", "call", "ajustes", "abrir", "audio"])
     onClicCentral: if (lista) salida.audio.muted = !salida.audio.muted
 }

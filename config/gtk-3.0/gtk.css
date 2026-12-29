@@ -1,7 +1,7 @@
 /* ==========================================================
    GTK - paleta Amatista
    Funciona con el tema adw-gtk3-dark (GTK3) y con libadwaita (GTK4)
-   Afecta a pavucontrol, blueman, nm-connection-editor, etc.
+   Afecta al selector de archivos, zathura y las demás apps GTK.
    ========================================================== */
 
 @define-color accent_color #d0a8ff;

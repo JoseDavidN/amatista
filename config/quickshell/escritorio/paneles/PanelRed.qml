@@ -564,7 +564,7 @@ PanelEmergente {
                         width: 8
                         height: 8
                         radius: 4
-                        color: botonPestana.conectada ? (botonPestana.activa ? "#1f7a43" : Tema.verde)
+                        color: botonPestana.conectada ? (botonPestana.activa ? Tema.verdeProfundo : Tema.verde)
                                                       : (botonPestana.activa ? Tema.bordeFuerte : Tema.tenue)
                     }
                 }
@@ -830,9 +830,9 @@ PanelEmergente {
 
         BotonTexto {
             icono: "󰒓"
-            texto: "Editor de conexiones"
+            texto: "Más ajustes"
             onClic: {
-                Quickshell.execDetached(["nm-connection-editor"]);
+                Quickshell.execDetached(["qs", "-c", "escritorio", "ipc", "call", "ajustes", "abrir", "red"]);
                 panel.cerrar();
             }
         }

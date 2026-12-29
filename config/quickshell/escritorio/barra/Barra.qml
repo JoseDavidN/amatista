@@ -6,7 +6,7 @@
 //   Izquierda: Arch · workspaces · multimedia
 //   Centro:    reloj
 //   Derecha:   bandeja · privacidad (microfono / pantalla en uso) · cafe ·
-//              actualizaciones · respaldos (los cinco solo si hay algo) · grabacion (solo al grabar) · luz nocturna · perfil de energia
+//              actualizaciones · respaldos · memorias USB (los seis solo si hay algo) · grabacion (solo al grabar) · luz nocturna · perfil de energia
 //              (solo portatil) · bateria · bluetooth · volumen · red · CPU/RAM ·
 //              notificaciones
 // ==========================================================
@@ -108,6 +108,7 @@ Scope {
                 ModuloCafe {}
                 ModuloActualizaciones {}
                 ModuloRespaldos {}
+                ModuloDiscos {}
                 ModuloGrabacion {}
                 ModuloLuzNocturna {}
                 ModuloPerfilEnergia {}

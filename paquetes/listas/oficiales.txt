@@ -57,15 +57,16 @@ gum
 pacman-contrib
 unzip
 
-# Audio, red y Bluetooth
+# Audio, red y Bluetooth. Se manejan en la barra y en Ajustes (Quickshell):
+# pactl viene con pipewire-pulse, bluetoothctl con bluez-utils y nmcli con
+# networkmanager. Los complementos de VPN (networkmanager-openvpn, -vpnc...) no
+# van aquí: cada uno instala el de su VPN y Ajustes > Red lo detecta solo
+networkmanager
 pipewire-pulse
 alsa-utils
-pavucontrol
 cava
 bluez
 bluez-utils
-blueman
-network-manager-applet
 upower
 
 # Arranque con el tema (Plymouth) e inicio de sesión (greetd + greeter de Quickshell)
@@ -74,7 +75,9 @@ greetd
 
 # Gestor de archivos: Yazi en kitty, con vistas previas de imágenes, video,
 # PDF y SVG, búsqueda (fd, ripgrep) y comprimidos (7zip).
-# udiskie monta las memorias USB solo (FAT, exFAT y NTFS); gvfs da papelera y montajes a las apps GTK.
+# udisks2 maneja las memorias USB: el escritorio las abre solas al conectarlas y se
+# expulsan desde Ajustes > Discos (amatista-discos). FAT, exFAT y NTFS con sus
+# herramientas; gvfs da papelera y montajes a las apps GTK.
 yazi
 ffmpeg
 7zip
@@ -83,7 +86,7 @@ fd
 ripgrep
 resvg
 imagemagick
-udiskie
+udisks2
 gvfs
 exfatprogs
 ntfs-3g

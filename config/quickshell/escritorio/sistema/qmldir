@@ -1,3 +1,5 @@
 module qs.sistema
 Inactividad 1.0 Inactividad.qml
 singleton EstadoInactividad 1.0 EstadoInactividad.qml
+Automontaje 1.0 Automontaje.qml
+singleton ServicioDiscos 1.0 ServicioDiscos.qml

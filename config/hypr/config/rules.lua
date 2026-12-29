@@ -27,18 +27,6 @@ hl.window_rule({
     float   = true,
 })
 
-hl.window_rule({
-    name  = "float-pavucontrol",
-    match = { class = ".*pavucontrol.*" },
-    float = true,
-})
-
-hl.window_rule({
-    name  = "float-blueman",
-    match = { class = ".*blueman.*" },
-    float = true,
-})
-
 -- No bloquear ni apagar la pantalla mientras haya algo en pantalla completa
 -- (películas, videos, juegos), aunque la aplicación no lo pida por sí misma
 hl.window_rule({
@@ -54,6 +42,15 @@ hl.window_rule({
     match  = { class = "^com\\.gabm\\.satty$" },
     float  = true,
     size   = "monitor_w*0.9 monitor_h*0.88",
+    center = true,
+})
+
+-- Ajustes de Amatista (Super + I): flotante y centrada, como un diálogo
+hl.window_rule({
+    name   = "ajustes-amatista",
+    match  = { class = "^org\\.quickshell$", title = "^Ajustes de Amatista$" },
+    float  = true,
+    size   = "860 660",
     center = true,
 })
 

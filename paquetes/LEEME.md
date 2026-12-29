@@ -20,5 +20,6 @@ BUILDDIR=/tmp/amatista/build PKGDEST=/tmp/amatista/paquetes SRCDEST=/tmp/amatist
   (`replaces=`), que `publicar.sh` retiró del repo (`RETIRADOS`).
 - `tirion` compila la última etiqueta `v*` de Tirion, el visor de Markdown. Como Mitis, se
   compila con `makepkg -s`; no usa partes privadas de Qt, así que no depende de su versión.
-- `aur.txt`: paquetes del AUR que el repo recompila (`chromium-widevine`, `yay-bin`).
+- `listas/`: `oficiales.txt` y `aur.txt` son las dependencias del metapaquete `amatista`;
+  `recompilar-aur.txt`, los paquetes del AUR que el repo compila (`chromium-widevine`, `yay-bin`).
 - Al cambiar las apps predeterminadas: `herramientas/construir-mimeapps.sh`.
