@@ -4,7 +4,8 @@
 > cambio debe respetar para que el proyecto siga siendo escalable y entendible. Si un
 > cambio necesita romper una regla, primero se cambia la regla aquí (en el mismo commit),
 > diciendo por qué. El diseño visual está en [DISENO.md](DISENO.md).
-> Antes de cada commit: `herramientas/verificar.sh`.
+> Antes de cada commit: `herramientas/verificar.sh`. Todo cambio entra por una rama y una
+> pull request aprobada (§ 11).
 
 ## 1. Qué es Amatista
 
@@ -331,3 +332,25 @@ Reglas:
 - Un paquete se prueba con `makepkg` (ver `paquetes/LEEME.md`).
 - Cambios al arranque, al greeter o al instalador se prueban en una máquina virtual
   antes de marcarlos como hechos en `PLAN.md`.
+
+## 11. Ramas y pull requests
+
+Vale para todos: personas, Claude y cualquier otro agente. `main` es lo que se publica
+(cada push a `main` reconstruye el repo `[amatista]` y llega a los equipos con
+`pacman -Syu`), así que a `main` solo llega lo que se probó y se aprobó.
+
+1. **Cada implementación en una rama nueva**, creada desde `main` actualizado
+   (`git switch main && git pull && git switch -c <nombre>`). Nombre corto en español y
+   en minúsculas con guiones, que diga qué hace (`pagina-bluetooth`, `corrige-greeter-vm`).
+   Una rama por tema; nunca se trabaja directo en `main`.
+2. **Se comprueba que funciona** antes de proponerla: `herramientas/verificar.sh` en 0 y
+   la prueba que corresponda (el escritorio carga sin errores, la página hace lo que
+   dice, `makepkg` para paquetes, máquina virtual para arranque, greeter e instalador).
+   Lo que no se pudo probar se dice en la pull request.
+3. **Se sube la rama y se abre una pull request contra `main`**, que dice qué cambia,
+   cómo se probó y qué falta probar.
+4. **La pull request la aprueba el dueño del repositorio.** Nadie la une sin esa
+   aprobación; un agente nunca une su propia pull request ni hace push a `main`.
+5. **Después de unirla**: se actualiza `main` local (`git switch main && git pull`) y la
+   rama se borra **solo en local** (`git branch -d <nombre>`); la rama de GitHub se
+   queda (o la borra GitHub al unir).
