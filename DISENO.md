@@ -147,8 +147,9 @@ nunca el nombre de la fuente escrito a mano.
 - **Tres cápsulas cuelgan del lado de arriba**, unidas al marco por curvas cóncavas
   (`Comun/Esquina.qml`):
   - Izquierda: insignia de Arch · espacios de trabajo · multimedia.
-  - Centro: reloj. Muestra la hora; un clic cambia a la fecha y otro vuelve a la hora
-    (el ancho se anima con `animCambio`). La fecha completa va en el tooltip.
+  - Centro: reloj. Muestra la hora; un clic cambia a la fecha (`martes 29 dic 2026`) y
+    otro vuelve a la hora (el ancho se anima con `animCambio`). La fecha completa va en
+    el tooltip.
   - Derecha: bandeja · privacidad · café · actualizaciones · respaldos · memorias USB ·
     grabación · luz nocturna · perfil de energía · batería · Bluetooth · volumen · red ·
     CPU/RAM · notificaciones. Los indicadores de estado **solo aparecen cuando hay algo** que
