@@ -182,7 +182,7 @@ archivos (lo comprueba el verificador).
 | `barra` | La barra (`Barra`, `MarcoPantalla`, `Capsula`, `Pildora`, `Tooltip`, `Workspaces`) y sus funciones: `Modulo*`, `Panel*`, `Servicio*` |
 | `ajustes` | La ventana de Ajustes (`Ajustes`), una `Pagina<Tema>` por tema y sus servicios (`ServicioAudio`). Ver § 6.7 |
 | `sistema` | Lo que corre siempre, sin interfaz propia: inactividad, montaje automático de memorias (`Automontaje`) y los servicios que usan varios módulos (`ServicioDiscos`, `EstadoInactividad`) |
-| `notificaciones`, `clima`, `bloqueo`, `menus`, `osd`, `portapapeles`, `fondos`, `ayuda` | Una función cada uno |
+| `notificaciones`, `bloqueo`, `menus`, `osd`, `portapapeles`, `fondos`, `ayuda` | Una función cada uno |
 
 ### 6.2 Tipos de componente (por prefijo)
 
@@ -198,7 +198,7 @@ archivos (lo comprueba el verificador).
 
 - Todo puede importar `qs.Comun`.
 - Cualquier módulo puede importar `qs.paneles`; `qs.paneles` solo importa `qs.Comun`.
-- `qs.barra` puede importar los módulos cuyas píldoras muestra (`notificaciones`, `clima`,
+- `qs.barra` puede importar los módulos cuyas píldoras muestra (`notificaciones`,
   `sistema`). Ningún módulo importa `qs.barra`.
 - **Sin ciclos.** Si dos módulos necesitan lo mismo, ese algo sube a `paneles` (si es un
   control) o a un `Servicio` (si es estado).
@@ -223,7 +223,7 @@ pueda probar el escritorio completo; no se mueven a ciegas.
 
 - Desde Hyprland, scripts o la terminal: `qs -c escritorio ipc call <objetivo> <función>`
   (objetivos: `ajustes`, `lanzador`, `fondos`, `portapapeles`, `ayuda`, `inactividad`, `bloqueo`,
-  `osd`, `notificaciones`, `luznocturna`, `grabacion`, `respaldos`, `clima`,
+  `osd`, `notificaciones`, `luznocturna`, `grabacion`, `respaldos`,
   `actualizaciones`). El objetivo se llama como su módulo o servicio, en minúsculas y en
   español.
 - Los atajos van en `config/hypr/config/binds.lua`, con descripción `"Categoría: Texto"`.

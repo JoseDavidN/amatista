@@ -87,9 +87,9 @@ Lista de lo que falta para completar el tema. Marcar con `[x]` al terminar.
 
 ## Añadidos
 
-- [x] **Clima**: clic en la fecha y hora (módulo `clima` de Quickshell, Open-Meteo, ubicación
-      por IP o ciudad elegida). Solo consulta con el panel abierto. Panel horizontal: lluvia y
-      humedad, lluvia en 24 horas y próximos días.
+- ~~**Clima**~~: quitado por decisión del usuario (2026-12-29). La cápsula del centro es
+      solo el reloj: hora, y con un clic la fecha (migración `202612292000-quitar-clima`).
+  - [ ] Verificar en la barra: el clic cambia hora ↔ fecha y el ancho se anima.
 - [x] **Lanzador por secciones**: Aplicaciones (por categoría), Fondos y Sesión en una lista
       con iconos. El menú de apagado se integró aquí (`MenuApagado.qml`, su IPC y el botón de la
       barra eliminados).

@@ -1,49 +1,35 @@
 // ==========================================================
-// Reloj:  14:28   mié 11 nov   (igual que tu Waybar)
-// Clic: panel del clima
+// Reloj de la cápsula del centro:  14:28
+// Clic: cambia a la fecha (mar 29 dic) y otro clic vuelve a la hora.
+// El ancho se anima solo (Pildora). Tooltip: la fecha completa.
 // ==========================================================
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import qs.Comun
-import qs.clima
 
 Pildora {
     id: mod
+
+    // La barra la pasa en pantallas angostas; el reloj ya ocupa poco en ambos modos
+    property bool compacta: false
+    property bool fecha: false
 
     SystemClock {
         id: reloj
         precision: SystemClock.Minutes
     }
 
-    icono: ""
-    colorIcono: Tema.rosa
-    texto: Qt.formatDateTime(reloj.date, "HH:mm")
+    readonly property var es: Qt.locale("es_CO")
 
-    icono2: compacta ? "" : ""
-    colorIcono2: Tema.acento
-    // "%a %d %b" -> "mié 11 nov" (sin los puntos que agrega Qt en español)
-    // En pantallas angostas solo la hora (la fecha queda en el tooltip)
-    property bool compacta: false
-    tooltip: compacta ? reloj.date.toLocaleString(Qt.locale("es_CO"), "dddd d 'de' MMMM") : ""
-    texto2: compacta ? "" : reloj.date.toLocaleString(Qt.locale("es_CO"), "ddd dd MMM").replace(/\./g, "")
+    // Calendario (nf-oct-calendar) con la fecha, reloj (nf-oct-clock) con la hora
+    icono: String.fromCodePoint(fecha ? 0xf455 : 0xf43a)
+    colorIcono: fecha ? Tema.acento : Tema.rosa
+    // "ddd dd MMM" -> "mar 29 dic" (sin los puntos que agrega Qt en español)
+    texto: fecha ? reloj.date.toLocaleString(es, "ddd dd MMM").replace(/\./g, "")
+                 : Qt.formatDateTime(reloj.date, "HH:mm")
+    tooltip: reloj.date.toLocaleString(es, "dddd d 'de' MMMM 'de' yyyy")
 
     relleno: 14
 
-    PanelClima {
-        id: panel
-        objetivo: mod
-    }
-
-    // Abrir por IPC: solo en el monitor enfocado
-    Connections {
-        target: ServicioClima
-        function onPedirPanel() {
-            const v = mod.QsWindow.window, m = Hyprland.focusedMonitor;
-            if (panel.abierto || (v && v.screen && m && v.screen.name === m.name)) panel.alternar();
-        }
-    }
-
-    activa: panel.abierto
-    onClicIzquierdo: panel.alternar()
+    onClicIzquierdo: fecha = !fecha
 }
